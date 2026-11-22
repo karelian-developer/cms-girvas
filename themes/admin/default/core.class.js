@@ -15,11 +15,13 @@ export class Core {
   }
 
   init() {
-    const bodyBackground = new BodyBackground();
+    
   }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const bodyBackground = new BodyBackground();
+  
   window.CMSCore.addEventListener('ready', () => {
     window.CMSCore.templateCore = new Core(window.CMSCore);
     window.CMSCore.templateCore.init();
