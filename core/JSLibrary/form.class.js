@@ -64,6 +64,7 @@ export class Form {
           passwordProgressLevelContainerElement.append(passwordProgressLevelElement);
 
           passwordProgressLevelContainerElement.style.height = '5px';
+          passwordProgressLevelContainerElement.style.borderRadius = '5px';
           passwordProgressLevelContainerElement.style.position = 'absolute';
           passwordProgressLevelContainerElement.style.top = element.offsetHeight + 'px';
           passwordProgressLevelContainerElement.style.left = element.offsetLeft + 'px';
@@ -77,9 +78,9 @@ export class Form {
           const syncBarContainer = () => {
             passwordProgressLevelContainerElement.style.width = element.offsetWidth + 'px';
             passwordProgressLevelContainerElement.style.left = element.offsetLeft + 'px';
-            passwordProgressLevelContainerElement.style.top = element.offsetTop + element.offsetHeight + 'px';
+            passwordProgressLevelContainerElement.style.top = element.offsetTop + element.offsetHeight + 4 + 'px';
           };
-          
+
           syncBarContainer();
 
           const barResizeObserver = new ResizeObserver(syncBarContainer);
