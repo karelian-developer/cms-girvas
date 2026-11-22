@@ -22,13 +22,12 @@ namespace core\PHPLibrary\Page\Admin;
 
 use \core\PHPLibrary\InterfacePage as InterfacePage;
 use \core\PHPLibrary\SystemCore as SystemCore;
-use \core\PHPLibrary\Theme as Template;
+use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\Theme\EnumMetadata as ThemeEnumMetadata;
 use \core\PHPLibrary\Theme\EnumWeight as ThemeEnumWeight;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\Modules as Modules;
 use \core\PHPLibrary\NadvoParse as NadvoParse;
-use \core\PHPLibrary\Theme as Theme;
-use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\Page as Page;
 use \core\PHPLibrary\TraitPage as TraitPage;
 use \core\PHPLibrary\User as User;
