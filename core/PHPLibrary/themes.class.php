@@ -30,11 +30,9 @@ namespace core\PHPLibrary;
  */
 class Themes
 {
-  const RELATIVE_TEMPLATES_PATH = 'themes';
-
-  public static function getAbsoluteThemesPath() : string
+  public static function getAbsoluteThemesPath(string $category = 'base') : string
   {
-    return CMS_ROOT_DIRECTORY . '/' . self::RELATIVE_TEMPLATES_PATH;
+    return CMS_ROOT_DIRECTORY . '/themes/' . $category;
   }
 
   public static function getInstalledThemesArray() : array
