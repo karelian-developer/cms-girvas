@@ -11,7 +11,7 @@ export class BodyBackground {
     
     // Цвета для темного фона
     this.colors = {
-      primary: 'rgba(166, 52, 55, 0.15)',
+      primary: 'rgba(0, 0, 0, 0.15)',
       secondary: 'rgba(255, 255, 255, 0.05)',
       grid: 'rgba(255, 255, 255, 0.03)'
     };
