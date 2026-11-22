@@ -110,11 +110,10 @@ export class BodyBackground {
   
   initElements() {
     this.elements = [];
-    
-    // Ограниченное количество фигур для фона тела
-    const maxElements = this.isMobile ? 12 : 25;
-    
-    // Разнообразные прямоугольники в стиле конструктивизма
+
+    // Увеличиваем количество фигур
+    const maxElements = this.isMobile ? 20 : 40;
+
     const rectsData = [
       { w: 200, h: 400, angle: 45, color: 'primary' },
       { w: 300, h: 500, angle: -45, color: 'primary' },
@@ -140,47 +139,55 @@ export class BodyBackground {
       { w: 140, h: 140, angle: -45, color: 'primary' },
       { w: 50, h: 50, angle: 45, color: 'secondary' },
       { w: 190, h: 70, angle: -45, color: 'primary' },
-      { w: 110, h: 350, angle: 45, color: 'secondary' }
+      { w: 110, h: 350, angle: 45, color: 'secondary' },
+      // Дополнительно: крупные «доминанты»
+      { w: 350, h: 550, angle: 45, color: 'primary' },
+      { w: 420, h: 120, angle: -45, color: 'secondary' },
+      { w: 300, h: 300, angle: -45, color: 'primary' },
+      { w: 260, h: 480, angle: 45, color: 'secondary' },
+      { w: 380, h: 150, angle: -45, color: 'primary' },
+      { w: 320, h: 320, angle: 45, color: 'secondary' },
+      { w: 150, h: 520, angle: -45, color: 'primary' },
+      { w: 400, h: 200, angle: 45, color: 'primary' },
+      { w: 240, h: 240, angle: 45, color: 'secondary' },
+      { w: 180, h: 560, angle: -45, color: 'primary' }
     ];
-    
+
     const elementsCount = Math.min(rectsData.length, maxElements);
-    const scale = this.isMobile ? 0.6 : 1;
-    
+
+    // Увеличиваем масштаб
+    const scale = this.isMobile ? 0.9 : 1.4;
+
     for (let i = 0; i < elementsCount; i++) {
       const data = rectsData[i % rectsData.length];
-      
-      // Разный размер с вариациями
-      const sizeMultiplier = this.isMobile ? (0.5 + Math.random() * 0.5) : (0.6 + Math.random() * 0.6);
+
+      const sizeMultiplier = this.isMobile
+        ? (0.7 + Math.random() * 0.5)
+        : (0.8 + Math.random() * 0.8);
       const width = data.w * scale * sizeMultiplier;
       const height = data.h * scale * sizeMultiplier;
-      
-      // Фиксированные позиции в пределах видимой области (не выходят за границы)
+
       const padding = Math.max(width, height) * 0.5 + 20;
       const x = padding + Math.random() * (this.width - padding * 2);
       const y = padding + Math.random() * (this.height - padding * 2);
-      
-      // Очень медленное движение для фона
-      const speed = this.isMobile ? (0.02 + Math.random() * 0.04) : (0.03 + Math.random() * 0.06);
-      
-      // Случайное направление движения
+
+      const speed = this.isMobile
+        ? (0.02 + Math.random() * 0.04)
+        : (0.03 + Math.random() * 0.06);
       const angle = Math.random() * Math.PI * 2;
-      
+
       this.elements.push({
-        x: x,
-        y: y,
-        width: width,
-        height: height,
+        x, y, width, height,
         rotation: data.angle * Math.PI / 180 + (Math.random() - 0.5) * 0.1,
         color: this.colors[data.color],
         delay: i * 0.3,
-        // Очень медленное движение
         dx: Math.cos(angle) * speed,
         dy: Math.sin(angle) * speed,
-        speed: speed,
-        // Для мягкого покачивания
+        speed,
         originX: x,
         originY: y,
-        amplitude: 5 + Math.random() * 15,
+        // чуть больше амплитуда для крупных фигур
+        amplitude: 8 + Math.random() * 20,
         phase: Math.random() * Math.PI * 2
       });
     }
