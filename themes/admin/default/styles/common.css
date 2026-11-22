@@ -304,6 +304,7 @@ a:active {
 
 @media (min-width: 1200px) {
   .admin-panel__navigation > .list > .item .item__label {
+    display: flex;
     align-items: center;
     background-color: var(--common-main-color-7);
     border-right: 4px solid var(--common-main-color-4);
@@ -316,7 +317,6 @@ a:active {
   .admin-panel__navigation > .list > .item:hover .item__label,
   .admin-panel__navigation > .list > .item:focus .item__label,
   .admin-panel__navigation > .list > .item:active .item__label {
-    display: flex;
     padding: 16px;
   }
 }
