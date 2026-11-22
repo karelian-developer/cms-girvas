@@ -224,7 +224,7 @@ class PageTemplates implements InterfacePage
       }
     } elseif ($this->CMSCore->urlp->getPath(2) === 'local' || $this->CMSCore->urlp->getPath(2) === null) {
       $uploadedThemesNames = array_values(array_diff(
-        $this->CMSCore->getArrayUploadedTemplatesNames(),
+        $this->CMSCore->getArrayUploadedThemesNames(),
         ['admin', 'install']
       ));
 

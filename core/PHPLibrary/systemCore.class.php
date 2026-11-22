@@ -856,7 +856,7 @@ final class SystemCore implements CoreInterface
    *
    * @return array
    */
-  public function getArrayUploadedTemplatesNames() : array
+  public function getArrayUploadedThemesNames() : array
   {
     $path = $this->getCMSPath() . '/themes';
     return array_diff(scandir($path), ['..', '.']);
