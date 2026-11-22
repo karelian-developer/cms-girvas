@@ -537,7 +537,7 @@ class PageTheme implements InterfacePage
 
       $this->assembled = ThemeCollector::assemblyFileContent(
         $this->CMSCore->theme,
-        'themes/page/theme.tpl',
+        'templates/page/theme.tpl',
         $themeVariables
       );
     } else {
