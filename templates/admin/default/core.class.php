@@ -215,7 +215,7 @@ final class Core implements ThemeInterfaceCore
         $navigationSectionPermission = $navigationSectionData['permission'] ?? null;
         $navigationSectionRole = $navigationSectionData['role'] ?? '';
 
-        if (!$isEntriesEnabled && in_array($navigationSectionName, ['content', 'feeds'])) {
+        if (!$isEntriesEnabled && $navigationSectionName === 'feeds') {
           continue;
         }
 
@@ -228,14 +228,14 @@ final class Core implements ThemeInterfaceCore
           continue;
         }
 
-        // Логика перенаправления для раздела "Контент" при отключенных записях
-        if ($navigationSectionName === 'content' && !$isEntriesEnabled) {
-          $fallbackLink = $this->getFallbackContentLink($userGroup);
-          
-          if ($fallbackLink !== null) {
-            $navigationSectionLink = $fallbackLink;
-          } else {
-            continue;
+        if ($navigationSectionName === 'content') {
+          if (!$isEntriesEnabled) {
+            $fallbackLink = $this->getFallbackContentLink($userGroup);
+            if ($fallbackLink !== null) {
+              $navigationSectionLink = $fallbackLink;
+            } else {
+              continue;
+            }
           }
         }
 
@@ -284,13 +284,17 @@ final class Core implements ThemeInterfaceCore
    */
   private function getFallbackContentLink(UserGroup $userGroup) : ?string
   {
-    // Приоритет подразделов контента при отключенных записях
     $subsections = [
-      'pages' => ['/pages', 'hasPermissionEditorPagesStaticEdit'],
-      'forms' => ['/forms', 'hasPermissionAdminFormsManagement'],
+      'pages'  => ['/pages',         'hasPermissionEditorPagesStaticEdit'],
+      'forms'  => ['/forms',         'hasPermissionAdminFormsManagement'],
       'blocks' => ['/contentBlocks', 'hasPermissionEditorContentBlocksEdit'],
-      'samples' => ['/entriesSamples', 'hasPermissionEditorEntriesEdit'],
     ];
+
+    // Подразделы, зависящие от компонента записей — добавляем только если он включён
+    if ($this->theme->CMSCore->isComponentEnabled('entries')) {
+      $subsections['categories'] = ['/entriesCategories', 'hasPermissionEditorEntriesCategoriesEdit'];
+      $subsections['samples']    = ['/entriesSamples',    'hasPermissionEditorEntriesEdit'];
+    }
 
     foreach ($subsections as $name => [$link, $permission]) {
       if (method_exists($userGroup, $permission) && $userGroup->{$permission}()) {
