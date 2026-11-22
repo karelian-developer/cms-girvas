@@ -1,0 +1,91 @@
+/**
+ * CMS GIRVAS (https://www.cms-girvas.ru/)
+ * 
+ * @link        https://gitflic.ru/project/garbalo/cms-girvas Путь до репозитория системы
+ * @copyright   Copyright (c) 2021 - 2024, Andrey Shestakov & Garbalo (https://www.garbalo.com/)
+ * @license     https://gitflic.ru/project/garbalo/cms-girvas/LICENSE.md
+ */
+
+.page__article-header {
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
+  border-radius: 8px;
+  border: 1px solid var(--common-secondary-color-10);
+  padding-top: 130px;
+  margin-bottom: 16px;
+}
+
+.page__article .article__title {
+  background-color: rgba(0, 0, 0, .6);
+  font-weight: 300;
+  font-size: 18px;
+  color: var(--primary-color-3);
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  padding: 16px 24px;
+}
+
+@media (max-width: 800px) {
+  .page__article .article__title {
+    font-size: 18px;
+  }
+}
+
+.page__article .article__content {
+  padding: 24px;
+}
+
+.page__article .article__content > p {
+  margin-top: 0;
+}
+
+.page__article .article__content > h1,
+.page__article .article__content > h2 {
+  font-size: 14px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.page__article .article__content > h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.page__article .article__content > h4 {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.page__article .article__content > h5,
+.page__article .article__content > h6 {
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.page__article .article__content > h1,
+.page__article .article__content > h2,
+.page__article .article__content > h3,
+.page__article .article__content > h4,
+.page__article .article__content > h5,
+.page__article .article__content > h6  {
+  padding-top: 10px;
+}
+
+.page__article .article__content > p {
+  font-size: 14px;
+}
+
+.page__article .article__content > * {
+  margin-bottom: 10px;
+}
+
+.page__article .article__content > *:last-child {
+  margin-bottom: 0;
+}
+
+.page__simple-note {
+  font-size: 14px;
+}

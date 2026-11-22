@@ -47,6 +47,7 @@ sqlExecute.php
 /locales/*/.git
 
 /themes/*
+!/themes/base
 !/themes/base/default
 !/themes/admin
 !/themes/install

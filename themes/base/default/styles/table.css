@@ -1,0 +1,33 @@
+/**
+ * CMS GIRVAS (https://www.cms-girvas.ru/)
+ * 
+ * @link        https://gitflic.ru/project/garbalo/cms-girvas Путь до репозитория системы
+ * @copyright   Copyright (c) 2021 - 2024, Andrey Shestakov & Garbalo (https://www.garbalo.com/)
+ * @license     https://gitflic.ru/project/garbalo/cms-girvas/LICENSE.md
+ */
+
+.table, .table__row, .table__cell {
+  border-width: 1px;
+  border-style: solid;
+}
+.table {
+  background-color: var(--primary-color-4);
+  font-size: 14px;
+  color: var(--primary-color-2);
+  border-collapse: collapse;
+  width: 100%;
+}
+.table__row {
+  border-color: var(--primary-color-3);
+}
+.table__cell {
+  word-wrap: break-word;
+  border-color: var(--primary-color-3);
+  padding: 10px;
+}
+.table__cell .cell__block-phar {
+  margin-bottom: 10px;
+}
+.table__cell .cell__block-phar:last-child {
+  margin-bottom: 0;
+}
