@@ -56,17 +56,17 @@ export class PageTheme {
    * Загрузить свойства шаблона для указанной локали и подставить в инпуты
    *
    * @param {string} activeLocale   Локаль, для которой запрашиваются значения (ru_RU, en_US, ...)
-   * @param {HTMLTemplateElement} templateBlock Блок .template
+   * @param {HTMLTemplateElement} themeBlock Блок .theme
    *
    * @returns {Promise<void>}
    */
-  async loadPropertiesForLocale(activeLocale, templateBlock) {
-    const themeName = templateBlock.getAttribute('data-template-name');
+  async loadPropertiesForLocale(activeLocale, themeBlock) {
+    const themeName = themeBlock.getAttribute('data-theme-name');
     const adminLocaleName = this.page.core.locales.admin.name;
 
-    const requestURL = '/handler/template/properties'
-      + '?templateName=' + encodeURIComponent(themeName)
-      + '&templateCategory=base'
+    const requestURL = '/handler/theme/properties'
+      + '?themeName=' + encodeURIComponent(themeName)
+      + '&themeCategory=base'
       + '&locale=' + encodeURIComponent(activeLocale)
       + '&localeMessage=' + encodeURIComponent(adminLocaleName);
 
@@ -115,11 +115,11 @@ export class PageTheme {
    * Инициализация селектора языка для текстовых свойств шаблона
    *
    * @param {HTMLElement} containerElement Контейнер #E8548530785
-   * @param {HTMLTemplateElement} templateBlock Блок .template
+   * @param {HTMLTemplateElement} themeBlock Блок .theme
    *
    * @returns {HTMLSelectElement|null} Скрытый select селектора (для чтения активной локали)
    */
-  initLocaleSelector(containerElement, templateBlock) {
+  initLocaleSelector(containerElement, themeBlock) {
     const interactiveLocaleChoices = new Interactive('choices');
     const adminLocaleName = this.page.core.locales.admin.name;
 
@@ -131,7 +131,7 @@ export class PageTheme {
       const label = document.createElement('span');
       label.innerText = locale.title;
 
-      const tpl = document.createElement('template');
+      const tpl = document.createElement('theme');
       tpl.innerHTML += icon.outerHTML;
       tpl.innerHTML += label.outerHTML;
 
@@ -154,11 +154,11 @@ export class PageTheme {
     // Сразу подтягиваем значения из properties.json для активной локали,
     // не дожидаясь переключения языка. Пользователь видит сырые значения
     // (включая плейсхолдеры {LANG:...}), а не раскрытые PHP-ом.
-    this.loadPropertiesForLocale(localeSelectElement.value, templateBlock);
+    this.loadPropertiesForLocale(localeSelectElement.value, themeBlock);
 
     // При переключении — подтягиваем значения для выбранной локали
     localeSelectElement.addEventListener('change', (event) => {
-      this.loadPropertiesForLocale(event.target.value, templateBlock);
+      this.loadPropertiesForLocale(event.target.value, themeBlock);
     });
 
     return localeSelectElement;
@@ -168,10 +168,10 @@ export class PageTheme {
     let searchParams = new URLParser(), locales;
     let buttons = {install: null, download: null, delete: null, saveProperties: null};
 
-    let templateBlock = document.querySelector('.template');
-    let templateName = templateBlock.getAttribute('data-template-name');
-    let templateDownloadedStatus = templateBlock.getAttribute('data-template-dowloaded-status');
-    let templateInstalledStatus = templateBlock.getAttribute('data-template-installed-status');
+    let themeBlock = document.querySelector('.theme');
+    let themeName = themeBlock.getAttribute('data-theme-name');
+    let themeDownloadedStatus = themeBlock.getAttribute('data-theme-dowloaded-status');
+    let themeInstalledStatus = themeBlock.getAttribute('data-theme-installed-status');
     let interactiveContainerElement = document.querySelector('#E8548530785');
 
     // Репозиторий: шаблон не загружен локально — нет properties.json,
@@ -184,10 +184,10 @@ export class PageTheme {
         // Селектор языка — только для загруженного шаблона
         let localeSelectElement = null;
         if (!isRepositoryView) {
-          localeSelectElement = this.initLocaleSelector(interactiveContainerElement, templateBlock);
+          localeSelectElement = this.initLocaleSelector(interactiveContainerElement, themeBlock);
         }
 
-        let pageGalleryElement = templateBlock.querySelector('[class*="__gallery-container"]');
+        let pageGalleryElement = themeBlock.querySelector('[class*="__gallery-container"]');
         if (pageGalleryElement !== null) {
           this.initGallery(pageGalleryElement);
         }
@@ -196,7 +196,7 @@ export class PageTheme {
         buttons.install.target.setLabel(localeData.BUTTON_INSTALL_LABEL);
         buttons.install.target.setCallback(() => {
           let formData = new FormData();
-          formData.append('setting_base_template', templateName);
+          formData.append('setting_base_theme', themeName);
 
           let request = new Interactive('request', {
             method: 'POST',
@@ -211,7 +211,7 @@ export class PageTheme {
               buttons.delete.target.element.style.display = 'none';
               buttons.download.target.element.style.display = 'none';
 
-              templateBlock.setAttribute('data-template-installed-status', 'installed');
+              themeBlock.setAttribute('data-theme-installed-status', 'installed');
             }
           });
         });
@@ -220,12 +220,12 @@ export class PageTheme {
         buttons.delete.target.setLabel(localeData.BUTTON_DELETE_LABEL);
         buttons.delete.target.setCallback(() => {
           let formData = new FormData();
-          formData.append('template_name', templateName);
-          formData.append('template_category', 'base');
+          formData.append('theme_name', themeName);
+          formData.append('theme_category', 'base');
 
           let request = new Interactive('request', {
             method: 'DELETE',
-            url: '/handler/template?localeMessage=' + window.CMSCore.locales.admin.name
+            url: '/handler/theme?localeMessage=' + window.CMSCore.locales.admin.name
           });
 
           request.target.data = formData;
@@ -236,8 +236,8 @@ export class PageTheme {
               buttons.delete.target.element.style.display = 'none';
               buttons.install.target.element.style.display = 'none';
 
-              templateBlock.setAttribute('data-template-installed-status', 'not-installed');
-              templateBlock.setAttribute('data-template-dowloaded-status', 'not-dowloaded');
+              themeBlock.setAttribute('data-theme-installed-status', 'not-installed');
+              themeBlock.setAttribute('data-theme-dowloaded-status', 'not-dowloaded');
             }
           });
         });
@@ -246,11 +246,11 @@ export class PageTheme {
         buttons.download.target.setLabel(localeData.BUTTON_DOWNLOAD_LABEL);
         buttons.download.target.setCallback(() => {
           let formData = new FormData();
-          formData.append('template_name', templateName);
+          formData.append('theme_name', themeName);
 
           let request = new Interactive('request', {
             method: 'POST',
-            url: '/handler/template?localeMessage=' + window.CMSCore.locales.admin.name
+            url: '/handler/theme?localeMessage=' + window.CMSCore.locales.admin.name
           });
 
           request.target.data = formData;
@@ -261,8 +261,8 @@ export class PageTheme {
               buttons.delete.target.element.style.display = 'flex';
               buttons.install.target.element.style.display = 'flex';
 
-              templateBlock.setAttribute('data-template-installed-status', 'not-installed');
-              templateBlock.setAttribute('data-template-dowloaded-status', 'dowloaded');
+              themeBlock.setAttribute('data-theme-installed-status', 'not-installed');
+              themeBlock.setAttribute('data-theme-dowloaded-status', 'dowloaded');
             }
           });
         });
@@ -280,12 +280,12 @@ export class PageTheme {
             if (themePropertiesContainerElement !== null && !buttons.saveProperties.target.isDisabled()) {
               let formData = new FormData();
 
-              formData.append('template_name', templateName);
-              formData.append('template_category', 'base');
+              formData.append('theme_name', themeName);
+              formData.append('theme_category', 'base');
 
               // Активная локаль — из селектора языка (если он есть)
               if (localeSelectElement !== null) {
-                formData.append('template_locale', localeSelectElement.value);
+                formData.append('theme_locale', localeSelectElement.value);
               }
 
               let propertiesValues = themePropertiesContainerElement.querySelectorAll('input');
@@ -308,7 +308,7 @@ export class PageTheme {
 
               let request = new Interactive('request', {
                 method: 'PATCH',
-                url: '/handler/template?localeMessage=' + window.CMSCore.locales.admin.name
+                url: '/handler/theme?localeMessage=' + window.CMSCore.locales.admin.name
               });
 
               request.target.data = formData;
@@ -373,14 +373,14 @@ export class PageTheme {
         buttons.install.assembly();
         buttons.download.assembly();
 
-        if (templateInstalledStatus === 'installed') {
+        if (themeInstalledStatus === 'installed') {
           buttons.download.target.element.style.display = 'none';
           buttons.delete.target.element.style.display = 'none';
           buttons.install.target.element.style.display = 'none';
         } else {
-          buttons.download.target.element.style.display = templateDownloadedStatus === 'downloaded' ? 'none' : 'flex';
-          buttons.delete.target.element.style.display = templateDownloadedStatus === 'downloaded' ? 'flex' : 'none';
-          buttons.install.target.element.style.display = templateDownloadedStatus === 'downloaded' ? 'flex' : 'none';
+          buttons.download.target.element.style.display = themeDownloadedStatus === 'downloaded' ? 'none' : 'flex';
+          buttons.delete.target.element.style.display = themeDownloadedStatus === 'downloaded' ? 'flex' : 'none';
+          buttons.install.target.element.style.display = themeDownloadedStatus === 'downloaded' ? 'flex' : 'none';
         }
 
         interactiveContainerElement.append(buttons.download.target.element);

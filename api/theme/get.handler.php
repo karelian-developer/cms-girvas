@@ -21,28 +21,28 @@ use \core\PHPLibrary\Theme\Collector as ThemeCollector;
  * Сборка шаблона по запросу
  */
 if ($CMSCore->urlp->getPath(2) === 'assembly') {
-  if (isset($_GET['templateCategory']) && isset($_GET['templateFilePath'])) {
-    $themeCategory = $_GET['templateCategory'];
+  if (isset($_GET['themeCategory']) && isset($_GET['themeFilePath'])) {
+    $themeCategory = $_GET['themeCategory'];
     
     switch ($themeCategory) {
       case 'base':
-        $themeConfigName = 'base_template';
+        $themeConfigName = 'base_theme';
         $localeName = $CMSCore->configurator->existsDatabaseEntryValue('base_locale')
           ? $CMSCore->configurator->getDatabaseEntryValue('base_locale')
           : 'en_US';
         break;
       case 'admin':
-        $themeConfigName = 'base_admin_template';
+        $themeConfigName = 'base_admin_theme';
         $localeName = $CMSCore->configurator->existsDatabaseEntryValue('base_admin_locale')
           ? $CMSCore->configurator->getDatabaseEntryValue('base_admin_locale')
           : 'en_US';
         break;
       case 'install':
-        $themeConfigName = 'base_install_template';
+        $themeConfigName = 'base_install_theme';
         $localeName = $CMSCore->urlp->getParam('locale') ?? 'en_US';
         break;
       default:
-        $themeConfigName = $themeCategory . '_template';
+        $themeConfigName = $themeCategory . '_theme';
         $localeName = $CMSCore->urlp->getParam('locale') ?? 'en_US';
         break;
     }
@@ -69,7 +69,7 @@ if ($CMSCore->urlp->getPath(2) === 'assembly') {
       }
     }
 
-    $handlerOutputData['templateAssembled'] = ThemeCollector::assemblyLocale(ThemeCollector::assemblyFileContent($theme, $_GET['templateFilePath'], $themesPatterns), $CMSCore->locale);
+    $handlerOutputData['themeAssembled'] = ThemeCollector::assemblyLocale(ThemeCollector::assemblyFileContent($theme, $_GET['themeFilePath'], $themesPatterns), $CMSCore->locale);
     
     $handlerMessage = $handlerMessage ?? $CMSCore->locale->getSingleValueByKey('API_GET_DATA_SUCCESS');
     $handlerStatusCode = $handlerStatusCode ?? 1;
@@ -87,8 +87,8 @@ if ($CMSCore->urlp->getPath(2) === 'properties') {
     $clientUserGroup->initData(['permissions']);
 
     if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT)) {
-      $themeName = $CMSCore->urlp->getParam('templateName');
-      $themeCategory = $CMSCore->urlp->getParam('templateCategory') ?? 'base';
+      $themeName = $CMSCore->urlp->getParam('themeName');
+      $themeCategory = $CMSCore->urlp->getParam('themeCategory') ?? 'base';
       $themeLocale = $CMSCore->urlp->getParam('locale') ?? $CMSCore->locale->getName();
 
       if ($themeName !== null) {
@@ -140,23 +140,23 @@ if ($CMSCore->urlp->getPath(2) === null && $CMSCore->urlp->getParam('categoryNam
     
   switch ($themeCategoryName) {
     case 'base':
-      $themeConfigName = 'base_template';
+      $themeConfigName = 'base_theme';
       $localeName = $CMSCore->configurator->existsDatabaseEntryValue('base_locale')
         ? $CMSCore->configurator->getDatabaseEntryValue('base_locale')
         : 'en_US';
       break;
     case 'admin':
-      $themeConfigName = 'base_admin_template';
+      $themeConfigName = 'base_admin_theme';
       $localeName = $CMSCore->configurator->existsDatabaseEntryValue('base_admin_locale')
         ? $CMSCore->configurator->getDatabaseEntryValue('base_admin_locale')
         : 'en_US';
       break;
     case 'install':
-      $themeConfigName = 'base_install_template';
+      $themeConfigName = 'base_install_theme';
       $localeName = $CMSCore->urlp->getParam('locale') ?? 'en_US';
       break;
     default:
-      $themeConfigName = $themeCategoryName . '_template';
+      $themeConfigName = $themeCategoryName . '_theme';
       $localeName = $CMSCore->urlp->getParam('locale') ?? 'en_US';
       break;
   }
@@ -173,7 +173,7 @@ if ($CMSCore->urlp->getPath(2) === null && $CMSCore->urlp->getParam('categoryNam
 
   $themeName = $CMSCore->configurator->existsDatabaseEntryValue($themeConfigName) ? $CMSCore->configurator->getDatabaseEntryValue($themeConfigName) : 'default';
 
-  $handlerOutputData['template'] = [
+  $handlerOutputData['theme'] = [
     'name' => $themeName,
     'categoryName' => $themeCategoryName
   ];

@@ -20,8 +20,8 @@ if ($CMSCore->client->isLogged(2)) {
   $clientUserGroup->initData(['permissions']);
 
   if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT)) {
-    $themeName = $_POST['template_name'];
-    $themeURL = 'https://repository.cms-girvas.ru/templates/' . $themeName;
+    $themeName = $_POST['theme_name'];
+    $themeURL = 'https://repository.cms-girvas.ru/themes/' . $themeName;
 
     $ch = curl_init($themeURL);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);

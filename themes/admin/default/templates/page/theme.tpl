@@ -5,24 +5,24 @@
     <div id="E8548530785" class="page__interactive-container"></div>
   </div>
   <div class="page__content">
-    <div class="template" data-template-name="{THEME_NAME}" data-template-dowloaded-status="{THEME_DOWNLOADED_STATUS}" data-template-installed-status="{THEME_INSTALLED_STATUS}">
-      <div class="template__left-block">
-        <div class="template__gallery-container">
+    <div class="theme" data-theme-name="{THEME_NAME}" data-theme-dowloaded-status="{THEME_DOWNLOADED_STATUS}" data-theme-installed-status="{THEME_INSTALLED_STATUS}">
+      <div class="theme__left-block">
+        <div class="theme__gallery-container">
           {THEME_GALLERY_LIST}
         </div>
-        <div class="template__metadata-container">
-          <h2 class="template__metadata-label">{LANG:PAGE_THEME_METADATA_TITLE}</h2>
+        <div class="theme__metadata-container">
+          <h2 class="theme__metadata-label">{LANG:PAGE_THEME_METADATA_TITLE}</h2>
           {THEME_METADATA_LIST}
         </div>
       </div>
-      <div class="template__right-block">
-        <div class="template__description-container description-container">
-          <h2 class="template__description-label description-label">{LANG:PAGE_THEME_DESCRIPTION_TITLE}</h2>
-          <div class="template__description description">{THEME_DESCRIPTION}</div>
+      <div class="theme__right-block">
+        <div class="theme__description-container description-container">
+          <h2 class="theme__description-label description-label">{LANG:PAGE_THEME_DESCRIPTION_TITLE}</h2>
+          <div class="theme__description description">{THEME_DESCRIPTION}</div>
         </div>
-        <div class="template__properties-container properties-container" data-role="theme-properties-editor">
-          <h2 class="template__properties-label properties-label">{LANG:PAGE_THEME_PROPERTIES_TITLE}</h2>
-          <div id="THEME_PROPERTIES" class="template__properties properties">{THEME_PROPERTIES}</div>
+        <div class="theme__properties-container properties-container" data-role="theme-properties-editor">
+          <h2 class="theme__properties-label properties-label">{LANG:PAGE_THEME_PROPERTIES_TITLE}</h2>
+          <div id="THEME_PROPERTIES" class="theme__properties properties">{THEME_PROPERTIES}</div>
         </div>
       </div>
     </div>

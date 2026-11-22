@@ -60,12 +60,12 @@ export class PageThemes {
           
           interactiveModal.target.addButton(localeData.BUTTON_DELETE_LABEL, () => {
             let formData = new FormData();
-            formData.append('template_name', themeName);
-            formData.append('template_category', themeCategory);
+            formData.append('theme_name', themeName);
+            formData.append('theme_category', themeCategory);
 
             let request = new Interactive('request', {
               method: 'DELETE',
-              url: '/handler/template?localeMessage=' + window.CMSCore.locales.admin.name
+              url: '/handler/theme?localeMessage=' + window.CMSCore.locales.admin.name
             });
   
             request.target.data = formData;
@@ -90,12 +90,12 @@ export class PageThemes {
 
         buttons.install.target.setCallback((event) => {
           let formData = new FormData();
-          formData.append('template_name', themeName);
-          formData.append('template_category', themeCategory);
+          formData.append('theme_name', themeName);
+          formData.append('theme_category', themeCategory);
 
           let request = new Interactive('request', {
             method: 'POST',
-            url: '/handler/template/install?localeMessage=' + window.CMSCore.locales.admin.name
+            url: '/handler/theme/install?localeMessage=' + window.CMSCore.locales.admin.name
           });
 
           request.target.data = formData;

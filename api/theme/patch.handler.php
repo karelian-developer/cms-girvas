@@ -24,8 +24,8 @@ if ($CMSCore->client->isLogged(2)) {
   $clientUserGroup->initData(['permissions']);
 
   if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT)) {
-    $themeName = $_PATCH['template_name'];
-    $themeCategory = $_PATCH['template_category'];
+    $themeName = $_PATCH['theme_name'];
+    $themeCategory = $_PATCH['theme_category'];
     $theme = new Theme($CMSCore, $themeName, $themeCategory);
     $themePath = $theme->getPath();
 
@@ -34,10 +34,10 @@ if ($CMSCore->client->isLogged(2)) {
         $propertiesData = $theme->getFilePropertiesData();
 
         /** @var string Локаль, для которой сохраняются текстовые свойства */
-        $themeLocale = $_PATCH['template_locale'] ?? $CMSCore->locale->getName();
+        $themeLocale = $_PATCH['theme_locale'] ?? $CMSCore->locale->getName();
 
         foreach ($_PATCH as $name => $data) {
-          if ($name === 'template_locale') {
+          if ($name === 'theme_locale') {
             continue;
           }
 

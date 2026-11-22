@@ -71,7 +71,7 @@
   "MAIN_NAVIGATION_MODULES_LABEL": "Модули",
   "MAIN_NAVIGATION_REPORTS_LABEL": "Отчеты CMS",
   "MAIN_NAVIGATION_SETTINGS_CMS_LABEL": "Настройки CMS",
-  "MAIN_NAVIGATION_THEMES_LABEL": "Шаблоны",
+  "MAIN_NAVIGATION_THEMES_LABEL": "Темы",
   "MAIN_NAVIGATION_USERS_LABEL": "Пользователи",
   "MODAL_ANONYMIZE_DESCRIPTION": "Вы собираетесь обезличить персональные данные пользователя «{LOGIN}». Действие необратимо: будут удалены email, ФИО, IP, дополнительные поля. Продолжить?",
   "MODAL_ANONYMIZE_TITLE": "Обезличивание персональных данных",
