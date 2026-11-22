@@ -225,6 +225,9 @@ class PageEntriesComments implements InterfacePage
         case 'pages':
           $componentName = 'pagesStatic';
           break;
+        case 'compositePages':
+          $componentName = 'compositePages';
+          break;
       }
 
       if ($componentName !== null && !$this->CMSCore->isComponentEnabled($componentName)) {
