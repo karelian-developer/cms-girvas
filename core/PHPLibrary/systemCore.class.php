@@ -854,11 +854,13 @@ final class SystemCore implements CoreInterface
   /**
    * Получить массив имен загруженных шаблонов
    *
+   * @param string $category
+   * 
    * @return array
    */
-  public function getArrayUploadedThemesNames() : array
+  public function getArrayUploadedThemesNames(string $category = 'base') : array
   {
-    $path = $this->getCMSPath() . '/themes';
+    $path = $this->getCMSPath() . '/themes/' . $category;
     return array_diff(scandir($path), ['..', '.']);
   }
   
