@@ -47,18 +47,10 @@ sqlExecute.php
 /locales/*/.git
 
 /themes/*
-!/themes/default
+!/themes/base/default
 !/themes/admin
 !/themes/install
 !/themes/README.md
-/themes/admin/default/core/
-/themes/admin/default/styles/page/feedback.css
-/themes/admin/default/styles/page/concerts.css
-/themes/admin/default/styles/page/mediabox.css
-/themes/admin/default/templates/page/concerts.tpl
-/themes/admin/default/templates/page/mediabox.tpl
-/themes/admin/default/templates/page/feedback.tpl
-/themes/admin/default/templates/page/feedback/
 /core/PHPLibrary/feedbackMessages.class.php
 /core/PHPLibrary/feedbackMessage.class.php
 /core/PHPLibrary/Page/Admin/feedback.class.php
