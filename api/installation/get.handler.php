@@ -149,7 +149,7 @@ if (!file_exists(CMS_ROOT_DIRECTORY . '/INSTALLED')) {
       ['./locales/', (file_exists(CMS_ROOT_DIRECTORY . '/locales')) ? $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_FOUND_LABEL') : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
       ['./logs/', (file_exists(CMS_ROOT_DIRECTORY . '/logs')) ? $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_FOUND_LABEL') : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
       ['./modules/', (file_exists(CMS_ROOT_DIRECTORY . '/modules')) ? $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_FOUND_LABEL') : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
-      ['./templates/', (file_exists(CMS_ROOT_DIRECTORY . '/templates')) ? $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_FOUND_LABEL') : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
+      ['./themes/', (file_exists(CMS_ROOT_DIRECTORY . '/themes')) ? $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_FOUND_LABEL') : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
       ['./uploads/', (file_exists(CMS_ROOT_DIRECTORY . '/uploads')) ? $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_FOUND_LABEL') : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
     ];
 
@@ -159,7 +159,7 @@ if (!file_exists(CMS_ROOT_DIRECTORY . '/INSTALLED')) {
       (file_exists(CMS_ROOT_DIRECTORY . '/locales') ? '#209A20' : '#9A2020'),
       (file_exists(CMS_ROOT_DIRECTORY . '/logs') ? '#209A20' : '#9A2020'),
       (file_exists(CMS_ROOT_DIRECTORY . '/modules') ? '#209A20' : '#9A2020'),
-      (file_exists(CMS_ROOT_DIRECTORY . '/templates') ? '#209A20' : '#9A2020'),
+      (file_exists(CMS_ROOT_DIRECTORY . '/themes') ? '#209A20' : '#9A2020'),
       (file_exists(CMS_ROOT_DIRECTORY . '/uploads') ? '#209A20' : '#9A2020'),
     ];
 
@@ -226,7 +226,7 @@ if (!file_exists(CMS_ROOT_DIRECTORY . '/INSTALLED')) {
       ['./locales/', '755', file_exists(CMS_ROOT_DIRECTORY . '/locales') ? substr(sprintf('%o', fileperms(CMS_ROOT_DIRECTORY . '/locales')), -3) : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
       ['./logs/', '750', file_exists(CMS_ROOT_DIRECTORY . '/logs') ? substr(sprintf('%o', fileperms(CMS_ROOT_DIRECTORY . '/logs')), -3) : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
       ['./modules/', '755', file_exists(CMS_ROOT_DIRECTORY . '/modules') ? substr(sprintf('%o', fileperms(CMS_ROOT_DIRECTORY . '/modules')), -3) : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
-      ['./templates/', '755', file_exists(CMS_ROOT_DIRECTORY . '/templates') ? substr(sprintf('%o', fileperms(CMS_ROOT_DIRECTORY . '/templates')), -3) : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
+      ['./themes/', '755', file_exists(CMS_ROOT_DIRECTORY . '/themes') ? substr(sprintf('%o', fileperms(CMS_ROOT_DIRECTORY . '/themes')), -3) : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
       ['./uploads/', '755', file_exists(CMS_ROOT_DIRECTORY . '/uploads') ? substr(sprintf('%o', fileperms(CMS_ROOT_DIRECTORY . '/uploads')), -3) : $CMSCore->locale->getSingleValueByKey('API_INSTALLATION_DIRECTORY_NOT_FOUND_LABEL')],
     ];
 
@@ -238,7 +238,7 @@ if (!file_exists(CMS_ROOT_DIRECTORY . '/INSTALLED')) {
       !file_exists(CMS_ROOT_DIRECTORY . '/locales') ? '#9A2020' : ((fileperms(CMS_ROOT_DIRECTORY . '/locales') & 0777) === 0755 ? '#209A20' : '#9A2020'),
       !file_exists(CMS_ROOT_DIRECTORY . '/logs') ? '#9A2020' : ((fileperms(CMS_ROOT_DIRECTORY . '/logs') & 0777) === 0750 ? '#209A20' : '#9A2020'),
       !file_exists(CMS_ROOT_DIRECTORY . '/modules') ? '#9A2020' : ((fileperms(CMS_ROOT_DIRECTORY . '/modules') & 0777) === 0755 ? '#209A20' : '#9A2020'),
-      !file_exists(CMS_ROOT_DIRECTORY . '/templates') ? '#9A2020' : ((fileperms(CMS_ROOT_DIRECTORY . '/templates') & 0777) === 0755 ? '#209A20' : '#9A2020'),
+      !file_exists(CMS_ROOT_DIRECTORY . '/themes') ? '#9A2020' : ((fileperms(CMS_ROOT_DIRECTORY . '/themes') & 0777) === 0755 ? '#209A20' : '#9A2020'),
       !file_exists(CMS_ROOT_DIRECTORY . '/uploads') ? '#9A2020' : ((fileperms(CMS_ROOT_DIRECTORY . '/uploads') & 0777) === 0755 ? '#209A20' : '#9A2020'),
     ];
 

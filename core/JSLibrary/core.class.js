@@ -146,8 +146,8 @@ export class Core {
           if (this.searchParams.getPathPart(2) === 'module') this.pages.admin.module = new Page(this, 'admin', 'module');
           if (this.searchParams.getPathPart(2) === 'modules') this.pages.admin.modules = new Page(this, 'admin', 'modules');
           if (this.searchParams.getPathPart(2) === 'settings') this.pages.admin.settings = new Page(this, 'admin', 'settings');
-          if (this.searchParams.getPathPart(2) === 'template') this.pages.admin.template = new Page(this, 'admin', 'template');
-          if (this.searchParams.getPathPart(2) === 'templates') this.pages.admin.templates = new Page(this, 'admin', 'templates');
+          if (this.searchParams.getPathPart(2) === 'theme') this.pages.admin.theme = new Page(this, 'admin', 'theme');
+          if (this.searchParams.getPathPart(2) === 'themes') this.pages.admin.themes = new Page(this, 'admin', 'themes');
           if (this.searchParams.getPathPart(2) === 'user') this.pages.admin.user = new Page(this, 'admin', 'user');
           if (this.searchParams.getPathPart(2) === 'users') this.pages.admin.users = new Page(this, 'admin', 'users');
           if (this.searchParams.getPathPart(2) === 'userGroup') this.pages.admin.usersGroup = new Page(this, 'admin', 'usersGroup');

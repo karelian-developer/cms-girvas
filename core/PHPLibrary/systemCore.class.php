@@ -858,7 +858,7 @@ final class SystemCore implements CoreInterface
    */
   public function getArrayUploadedTemplatesNames() : array
   {
-    $path = $this->getCMSPath() . '/templates';
+    $path = $this->getCMSPath() . '/themes';
     return array_diff(scandir($path), ['..', '.']);
   }
   

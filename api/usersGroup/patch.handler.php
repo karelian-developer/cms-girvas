@@ -58,7 +58,7 @@ if ($CMSCore->client->isLogged(2)) {
                 'admin_users_consents_management' => $usersGroupPermissions | UserGroup::PERMISSION_ADMIN_USERS_CONSENTS_MANAGEMENT,
                 'admin_users_data_export' => $usersGroupPermissions | UserGroup::PERMISSION_ADMIN_USERS_DATA_EXPORT,
                 'admin_modules_management' => $usersGroupPermissions | UserGroup::PERMISSION_ADMIN_MODULES_MANAGEMENT,
-                'admin_templates_management' => $usersGroupPermissions | UserGroup::PERMISSION_ADMIN_TEMPLATES_MANAGEMENT,
+                'admin_themes_management' => $usersGroupPermissions | UserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT,
                 'admin_settings_management' => $usersGroupPermissions | UserGroup::PERMISSION_ADMIN_SETTINGS_MANAGEMENT,
                 'admin_feeds_management' => $usersGroupPermissions | UserGroup::PERMISSION_ADMIN_FEEDS_MANAGEMENT,
                 'admin_forms_management' => $usersGroupPermissions | UserGroup::PERMISSION_ADMIN_FORMS_MANAGEMENT,

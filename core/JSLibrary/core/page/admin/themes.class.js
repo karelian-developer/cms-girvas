@@ -47,8 +47,8 @@ export class PageThemes {
 
         buttons.more.target.setCallback((event) => {
           switch (searchParams.getPathPart(3)) {
-            case 'repository': window.location.href = `/admin/templates/repository/${themeName}`; break;
-            default: window.location.href = `/admin/template/${themeName}`;
+            case 'repository': window.location.href = `/admin/themes/repository/${themeName}`; break;
+            default: window.location.href = `/admin/theme/${themeName}`;
           }
         });
 

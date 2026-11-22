@@ -108,8 +108,8 @@ final class Collector
 
           if (!$styleIsCore) {
             $styleHref = ($theme->getCategory() !== 'default')
-              ? '/templates/' . $theme->getCategory() . '/' . $theme->getName() . '/' .$style['href']
-              : '/templates/' . $theme->getName() . '/' . $style['href'];
+              ? '/themes/' . $theme->getCategory() . '/' . $theme->getName() . '/' .$style['href']
+              : '/themes/' . $theme->getName() . '/' . $style['href'];
           }
         } else {
           $styleHref = $style['href'];
@@ -152,9 +152,9 @@ final class Collector
       $src = $scriptData['src'] ?? '';
 
       if ($theme->getCategory() !== 'default') {
-        $scriptURL = !$isCMSCore ? '/templates/' . $theme->getCategory() . '/' . $theme->getName() . '/' . $src : '/core/JSLibrary/' . $src;
+        $scriptURL = !$isCMSCore ? '/themes/' . $theme->getCategory() . '/' . $theme->getName() . '/' . $src : '/core/JSLibrary/' . $src;
       } else {
-        $scriptURL = !$isCMSCore ? '/templates/' . $theme->getName() . '/' . $src : '/core/JSLibrary/' . $src;
+        $scriptURL = !$isCMSCore ? '/themes/' . $theme->getName() . '/' . $src : '/core/JSLibrary/' . $src;
       }
 
       if (array_key_exists('src', $scriptData)) {

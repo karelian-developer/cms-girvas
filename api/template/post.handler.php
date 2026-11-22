@@ -29,8 +29,8 @@ if ($CMSCore->client->isLogged(2)) {
     curl_close($ch);
 
     if (!empty($CURLExucuteResult['outputData'])) {
-      $themeDirectoryPath = CMS_ROOT_DIRECTORY . '/templates/' . $themeName;
-      $themeArchivePath = CMS_ROOT_DIRECTORY . '/templates/' . $themeName . '.zip';
+      $themeDirectoryPath = CMS_ROOT_DIRECTORY . '/themes/' . $themeName;
+      $themeArchivePath = CMS_ROOT_DIRECTORY . '/themes/' . $themeName . '.zip';
 
       $chArchive = curl_init();
       curl_setopt($chArchive, CURLOPT_URL, $CURLExucuteResult['outputData']['download_url']);

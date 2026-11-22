@@ -82,8 +82,8 @@ export class Page {
         case 'module': this.target = new PageAdminModule(this, params); break;
         case 'modules': this.target = new PageAdminModules(this, params); break;
         case 'settings': this.target = new PageAdminSettings(this, params); break;
-        case 'template': this.target = new PageAdminTheme(this, params); break;
-        case 'templates': this.target = (searchParams.getPathPart(4) != null) ? new PageAdminTheme(this, params) : new PageAdminThemes(this, params); break;
+        case 'theme': this.target = new PageAdminTheme(this, params); break;
+        case 'themes': this.target = (searchParams.getPathPart(4) != null) ? new PageAdminTheme(this, params) : new PageAdminThemes(this, params); break;
         case 'user': this.target = new PageAdminUser(this, params); break;
         case 'users': this.target = new PageAdminUsers(this, params); break;
         case 'usersGroup': this.target = new PageAdminUsersGroup(this, params); break;

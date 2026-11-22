@@ -36,7 +36,7 @@ export class TextareaVisual {
     this.editor.fetchJSON('/handler/template?categoryName=base', {method: 'GET'}).then((data) => {
       let templateName = data.outputData.template.name;
       let templateCategoryName = data.outputData.template.categoryName;
-      let templateURL = (templateCategoryName == 'base') ? `/templates/${templateName}` : `/templates/${templateCategoryName}/${templateName}`;
+      let templateURL = (templateCategoryName == 'base') ? `/themes/${templateName}` : `/themes/${templateCategoryName}/${templateName}`;
       let iFrameTargetStylesURLs = [
         `/core/CSSCore/normalize.css`,
         `/core/CSSCore/default-colors-scheme.css`,

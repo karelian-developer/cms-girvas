@@ -74,7 +74,7 @@ class PageTemplate implements InterfacePage
     'back' => [
       'name' => 'back',
       'iconName' => 'back',
-      'link' => '/templates',
+      'link' => '/themes',
       'permanent' => true,
       'isActive' => false,
       'permission' => 'hasPermissionAdminThemesManagement',

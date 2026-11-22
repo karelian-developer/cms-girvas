@@ -52,7 +52,7 @@ class PageTemplates implements InterfacePage
     'local' => [
       'name' => 'local',
       'iconName' => 'local',
-      'link' => '/templates/local',
+      'link' => '/themes/local',
       'permanent' => true,
       'isActive' => false,
       'permission' => 'hasPermissionAdminThemesManagement',
@@ -60,7 +60,7 @@ class PageTemplates implements InterfacePage
     'repository' => [
       'name' => 'repository',
       'iconName' => 'repository',
-      'link' => '/templates/repository',
+      'link' => '/themes/repository',
       'permanent' => true,
       'isActive' => false,
       'permission' => 'hasPermissionAdminThemesManagement',
@@ -212,7 +212,7 @@ class PageTemplates implements InterfacePage
               'THEME_DESCRIPTION' => $nadvoParse->parse($metadataDescription),
               'THEME_CREATED_TIMESTAMP' => date('d.m.Y', $metadataDatetimeCreatedUnix),
               'THEME_AUTHOR_NAME' => $metadataAuthorName,
-              'THEME_LINK' => '/admin/templates/repository/' . $theme->getName(),
+              'THEME_LINK' => '/admin/themes/repository/' . $theme->getName(),
               'THEME_PREVIEW_URL' => $data['preview'],
               'THEME_INSTALLED_STATUS' => $themeInstalledStatus,
               'THEME_CATEGORY_NAME' => $metadataCategoryName,
