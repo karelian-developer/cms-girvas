@@ -78,11 +78,11 @@ class Page implements InterfacePage
   /**
    * Назначить объект шаблона
    *
-   * @param  Template $theme
+   * @param  Theme $theme
    * 
    * @return void
    */
-  private function setTemplate(Template $theme) : void
+  private function setTemplate(Theme $theme) : void
   {
     $this->theme = $theme;
   }

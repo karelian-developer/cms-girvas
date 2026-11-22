@@ -104,7 +104,7 @@ class PageThemes implements InterfacePage
    * 
    * @return bool
    */
-  private function currentUserCanManageTemplates() : bool
+  private function currentUserCanManageThemes() : bool
   {
     $userGroup = $this->getCurrentUserGroup();
 
@@ -137,7 +137,7 @@ class PageThemes implements InterfacePage
   public function initSubnavigation() : void
   {
     // Если нет прав на управление шаблонами — подразделы не собираем
-    if (!$this->currentUserCanManageTemplates()) {
+    if (!$this->currentUserCanManageThemes()) {
       return;
     }
 
@@ -148,7 +148,7 @@ class PageThemes implements InterfacePage
   public function assembly() : void
   {
     // Защита от прямого захода по URL без прав
-    if (!$this->currentUserCanManageTemplates()) {
+    if (!$this->currentUserCanManageThemes()) {
       $this->assemblyError(403);
       return;
     }

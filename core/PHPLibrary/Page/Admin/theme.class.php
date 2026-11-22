@@ -94,11 +94,11 @@ class PageTheme implements InterfacePage
   /**
    * Получить группу текущего авторизованного пользователя админки
    * 
-   * @return UserGroup|null
+   * @return ?UserGroup
    */
   private function getCurrentUserGroup() : ?UserGroup
   {
-    /** @var User|null $user */
+    /** @var ?User $user */
     $user = $this->CMSCore->client->getUser(2);
     if ($user === null) {
       return null;
@@ -106,7 +106,7 @@ class PageTheme implements InterfacePage
 
     $user->initData(['metadata']);
 
-    /** @var UserGroup|null $userGroup */
+    /** @var ?UserGroup $userGroup */
     $userGroup = $user->getGroup();
     if ($userGroup === null) {
       return null;
@@ -122,7 +122,7 @@ class PageTheme implements InterfacePage
    * 
    * @return bool
    */
-  private function currentUserCanManageTemplates() : bool
+  private function currentUserCanManageThemes() : bool
   {
     $userGroup = $this->getCurrentUserGroup();
 
@@ -155,7 +155,7 @@ class PageTheme implements InterfacePage
   public function initSubnavigation() : void
   {
     // Если нет прав на управление шаблонами — подразделы не собираем
-    if (!$this->currentUserCanManageTemplates()) {
+    if (!$this->currentUserCanManageThemes()) {
       return;
     }
 
@@ -217,7 +217,7 @@ class PageTheme implements InterfacePage
   public function assembly() : void
   {
     // Защита от прямого захода по URL без прав
-    if (!$this->currentUserCanManageTemplates()) {
+    if (!$this->currentUserCanManageThemes()) {
       $this->assemblyError(403);
       return;
     }

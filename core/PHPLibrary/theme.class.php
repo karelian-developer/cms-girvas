@@ -490,12 +490,12 @@ final class Theme implements ThemeInterface
   /**
    * Получить вес шаблона в байтах
    * 
-   * @param Template $theme
+   * @param Theme $theme
    * @param ThemeEnumWeight $enumWeight
    * 
    * @return float
    */
-  public static function getWeight(Template $theme, ThemeEnumWeight $enumWeight) : float
+  public static function getWeight(Theme $theme, ThemeEnumWeight $enumWeight) : float
   {
     $themePath = $theme->getPath();
     $totalWeight = 0;
