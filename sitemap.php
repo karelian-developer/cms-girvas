@@ -45,29 +45,33 @@ if (defined('IS_NOT_HACKED')) {
     if (count($CMSLocalesNames) > 0) {
       $CMSConfigDomain = trim($CMSConfigurator->get('domain'));
 
-      // Перебор всех существующих записей
-      foreach ($entries->getAll() as $entry) {
-        $entry->initData(['name', 'updatedUnixTimestamp', 'metadata', 'texts']);
+      if ($CMSCore->isComponentEnabled('entries')) {
+        // Перебор всех существующих записей
+        foreach ($entries->getAll() as $entry) {
+          $entry->initData(['name', 'updatedUnixTimestamp', 'metadata', 'texts']);
 
-        if ($entry->isPublished()) {
-          foreach ($CMSLocalesNames as $index => $localeName) {
-            if (!empty($entry->getTitle($localeName)) && !empty($entry->getDescription($localeName)) && !empty($entry->getContent($localeName))) {
-              $pageURL = sprintf('https://%s/entry/%s?locale=%s', $CMSConfigDomain, $entry->getName(), $localeName);
-              $sitemapBuilder->addURL($pageURL, $entry->getUpdatedUnixTimestamp(), 'weekly', 0.8);
+          if ($entry->isPublished()) {
+            foreach ($CMSLocalesNames as $index => $localeName) {
+              if (!empty($entry->getTitle($localeName)) && !empty($entry->getDescription($localeName)) && !empty($entry->getContent($localeName))) {
+                $pageURL = sprintf('https://%s/entry/%s?locale=%s', $CMSConfigDomain, $entry->getName(), $localeName);
+                $sitemapBuilder->addURL($pageURL, $entry->getUpdatedUnixTimestamp(), 'weekly', 0.8);
+              }
             }
           }
         }
       }
 
-      // Перебор всех существующих статических страниц
-      foreach ($pagesStatic->getAll() as $pageStatic) {
-        $pageStatic->initData(['name', 'updatedUnixTimestamp', 'metadata', 'texts']);
+      if ($CMSCore->isComponentEnabled('staticPagesies')) {
+        // Перебор всех существующих статических страниц
+        foreach ($pagesStatic->getAll() as $pageStatic) {
+          $pageStatic->initData(['name', 'updatedUnixTimestamp', 'metadata', 'texts']);
 
-        if ($pageStatic->isPublished()) {
-          foreach ($CMSLocalesNames as $index => $localeName) {
-            if (!empty($pageStatic->getTitle($localeName)) && !empty($pageStatic->getDescription($localeName)) && !empty($pageStatic->getContent($localeName))) {
-              $pageURL = sprintf('https://%s/page/%s?locale=%s', $CMSConfigDomain, $pageStatic->getName(), $localeName);
-              $sitemapBuilder->addURL($pageURL, $pageStatic->getUpdatedUnixTimestamp(), 'weekly', 0.8);
+          if ($pageStatic->isPublished()) {
+            foreach ($CMSLocalesNames as $index => $localeName) {
+              if (!empty($pageStatic->getTitle($localeName)) && !empty($pageStatic->getDescription($localeName)) && !empty($pageStatic->getContent($localeName))) {
+                $pageURL = sprintf('https://%s/page/%s?locale=%s', $CMSConfigDomain, $pageStatic->getName(), $localeName);
+                $sitemapBuilder->addURL($pageURL, $pageStatic->getUpdatedUnixTimestamp(), 'weekly', 0.8);
+              }
             }
           }
         }

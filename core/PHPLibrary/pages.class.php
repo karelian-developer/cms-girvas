@@ -66,6 +66,10 @@ final class Pages
     string $sortRule = self::DEFAULT_SORT_RULE
   ) : array
   {
+    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+      return [];
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -160,6 +164,10 @@ final class Pages
    */
   public function getCountTotal(string $searchValue = '') : int
   {
+    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+      return 0;
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
     

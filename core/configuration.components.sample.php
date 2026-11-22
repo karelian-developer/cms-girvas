@@ -30,8 +30,4 @@
 $configuration = [
   'entries'        => true,  // Записи
   'staticPages'    => true,  // Статические страницы
-  'feeds'          => true,  // Фиды
-  'users'          => true,  // Пользователи
-  'media'          => true,  // Медиафайлы
-  'analytics'      => true,  // Аналитика
 ];

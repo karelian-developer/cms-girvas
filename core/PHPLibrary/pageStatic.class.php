@@ -437,6 +437,10 @@ class PageStatic implements EntityTypeContent
    */
   public function getAllVersions(?string $localeName = null) : array
   {
+    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+      return [];
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -589,6 +593,10 @@ class PageStatic implements EntityTypeContent
    */
   public static function getAllLegalDocuments(SystemCore $CMSCore, string $localeName = 'en_US') : array
   {
+    if (!$CMSCore->isComponentEnabled('staticPagesies')) {
+      return [];
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -846,6 +854,10 @@ class PageStatic implements EntityTypeContent
    */
   public static function existsByName(SystemCore $CMSCore, string $pageStaticName) : bool
   {
+    if (!$CMSCore->isComponentEnabled('staticPagesies')) {
+      return false;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -893,6 +905,10 @@ class PageStatic implements EntityTypeContent
    */
   public static function existsByID(SystemCore $CMSCore, int $pageStaticID) : bool
   {
+    if (!$CMSCore->isComponentEnabled('staticPagesies')) {
+      return false;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -937,6 +953,10 @@ class PageStatic implements EntityTypeContent
    */
   public function delete() : bool
   {
+    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+      return false;
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -985,6 +1005,10 @@ class PageStatic implements EntityTypeContent
    */
   public static function create(SystemCore $CMSCore, string $name, int $authorID, array $texts, array $metadata = []) : PageStatic|null
   {
+    if (!$CMSCore->isComponentEnabled('staticPagesies')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
     
@@ -1072,6 +1096,10 @@ class PageStatic implements EntityTypeContent
    */
   public function update(array $data) : bool
   {
+    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+      return false;
+    }
+    
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
