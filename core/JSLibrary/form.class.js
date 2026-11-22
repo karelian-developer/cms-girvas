@@ -71,6 +71,7 @@ export class Form {
 
           passwordProgressLevelElement.style.height = '100%';
           passwordProgressLevelElement.style.width = '25%';
+          passwordProgressLevelElement.style.borderRadius = '5px';
           passwordProgressLevelElement.style.backgroundColor = 'red';
 
           element.after(passwordProgressLevelContainerElement);
