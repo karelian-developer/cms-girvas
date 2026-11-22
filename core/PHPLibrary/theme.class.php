@@ -82,9 +82,9 @@ final class Template implements ThemeInterface
     }
 
     /** @var string Абсолютный путь до корневой директории шаблона */
-    $themePath = $this->category !== 'base' ? CMS_ROOT_DIRECTORY . '/themes/' . $this->category . '/' . $this->name : CMS_ROOT_DIRECTORY . '/themes/' . $this->name;
+    $themePath = CMS_ROOT_DIRECTORY . '/themes/' . $this->category . '/' . $this->name;
     /** @var string Относительный URL до корневой директории шаблона */
-    $themeURL = $this->category !== 'base' ? 'themes/' . $this->category . '/' . $this->name : 'themes/' . $this->name;
+    $themeURL = 'themes/' . $this->category . '/' . $this->name;
     
     // Установка абсолютного пути до шаблона
     $this->setPath($themePath);
@@ -660,8 +660,8 @@ final class Template implements ThemeInterface
         'SITE_STYLES' => ThemeCollector::assemblyStyles($this, $this->getStyles()),
         // Скрипты веб-страницы в DOM-элементе HEAD
         'SITE_SCRIPTS' => ThemeCollector::assemblyScripts($this, $this->getScripts()),
-        'SITE_TEMPLATE_URL' => $themeCategory !== 'base' ? '/themes/' . $themeCategory . '/' . $this->getName() : '/themes/' . $this->getName(),
-        'SITE_THEME_URL' => $themeCategory !== 'base' ? '/themes/' . $themeCategory . '/' . $this->getName() : '/themes/' . $this->getName(),
+        'SITE_TEMPLATE_URL' => '/themes/' . $themeCategory . '/' . $this->getName(),
+        'SITE_THEME_URL' => '/themes/' . $themeCategory . '/' . $this->getName(),
         'SITE_TITLE' => $siteTitle,
         'SITE_CONFIG_TITLE' => $siteConfigTitle,
         'SITE_META_TITLE' => $siteMetaTitle,
@@ -1311,9 +1311,7 @@ final class Template implements ThemeInterface
                 $themeName = $this->getName();
                 $themeCategoryName = $this->getCategory();
 
-                $styleHrefIsNotBase = '/themes/' . $themeCategoryName . '/' . $themeName . '/' . $elementData['href'];
-                $styleHrefIsBase = '/themes/' . $themeName . '/' . $elementData['href'];
-                $styleHref = $themeCategoryName !== 'base' ? $styleHrefIsNotBase : $styleHrefIsBase;
+                $styleHref = '/themes/' . $themeCategoryName . '/' . $themeName . '/' . $elementData['href'];
               }
             } else {
               $styleHref = $elementData['href'];
@@ -1348,11 +1346,7 @@ final class Template implements ThemeInterface
           
           if (isset($elementData['src'])) {
             if (!$scriptIsExternal) {
-              if ($this->getCategory() !== 'base') {
-                $scriptURL = !$elementData['isCMSCore'] ? '/themes/' . $this->getCategory() . '/' . $this->getName() . '/' . $elementData['src'] : '/core/JSLibrary/' . $elementData['src'];
-              } else {
-                $scriptURL = !$elementData['isCMSCore'] ? '/themes/' . $this->getName() . '/' . $elementData['src'] : '/core/JSLibrary/' . $elementData['src'];
-              }
+              $scriptURL = !$elementData['isCMSCore'] ? '/themes/' . $this->getCategory() . '/' . $this->getName() . '/' . $elementData['src'] : '/core/JSLibrary/' . $elementData['src'];
             } else {
               $scriptURL = $elementData['src'];
             }

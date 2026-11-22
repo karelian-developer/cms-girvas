@@ -46,8 +46,8 @@ final class Locale implements LocaleInterface
     $this->theme = $theme;
     $this->setName($name);
 
-    $corePath = $this->CMSCore->getCMSPath() . '/themes/' . $theme->getName() . '/locales/' . $name;
-    $dataPath = $this->CMSCore->getCMSPath() . '/themes/' . $theme->getName() . '/locales/' . $name;
+    $corePath = $this->CMSCore->getCMSPath() . '/themes/' . $theme->getCategory() . '/' . $theme->getName() . '/locales/' . $name;
+    $dataPath = $this->CMSCore->getCMSPath() . '/themes/' . $theme->getCategory() . '/' . $theme->getName() . '/locales/' . $name;
 
     $this->setCorePath($corePath);
     $this->setDataPath($dataPath);
@@ -60,7 +60,7 @@ final class Locale implements LocaleInterface
    */
   public function getIconURL() : string
   {
-    return '/themes/' . $this->theme->getName() . '/locales/' . $this->getName() . '/icons/16.png';
+    return '/themes/' . $theme->getCategory() . '/' . $this->theme->getName() . '/locales/' . $this->getName() . '/icons/16.png';
   }
 
   /**

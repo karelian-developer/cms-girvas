@@ -107,9 +107,7 @@ final class Collector
           }
 
           if (!$styleIsCore) {
-            $styleHref = ($theme->getCategory() !== 'default')
-              ? '/themes/' . $theme->getCategory() . '/' . $theme->getName() . '/' .$style['href']
-              : '/themes/' . $theme->getName() . '/' . $style['href'];
+            $styleHref = '/themes/' . $theme->getCategory() . '/' . $theme->getName() . '/' .$style['href'];
           }
         } else {
           $styleHref = $style['href'];
@@ -151,11 +149,7 @@ final class Collector
       $isCMSCore = $scriptData['isCMSCore'] ?? false;
       $src = $scriptData['src'] ?? '';
 
-      if ($theme->getCategory() !== 'default') {
-        $scriptURL = !$isCMSCore ? '/themes/' . $theme->getCategory() . '/' . $theme->getName() . '/' . $src : '/core/JSLibrary/' . $src;
-      } else {
-        $scriptURL = !$isCMSCore ? '/themes/' . $theme->getName() . '/' . $src : '/core/JSLibrary/' . $src;
-      }
+      $scriptURL = !$isCMSCore ? '/themes/' . $theme->getCategory() . '/' . $theme->getName() . '/' . $src : '/core/JSLibrary/' . $src;
 
       if (array_key_exists('src', $scriptData)) {
         $scriptElement = $document->createElement('script');
