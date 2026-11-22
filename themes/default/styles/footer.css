@@ -1,0 +1,253 @@
+/**
+ * CMS GIRVAS (https://www.cms-girvas.ru/)
+ * 
+ * @link        https://gitflic.ru/project/garbalo/cms-girvas Путь до репозитория системы
+ * @copyright   Copyright (c) 2021 - 2024, Andrey Shestakov & Garbalo (https://www.garbalo.com/)
+ * @license     https://gitflic.ru/project/garbalo/cms-girvas/LICENSE.md
+ */
+
+.footer__navigation-span,
+.footer__document-link {
+  position: relative;
+}
+
+.footer__navigation-span::after,
+.footer__document-link::after {
+  position: absolute;
+  content: "";
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background-color: var(--container-and-text-white-color);
+  transform: scaleX(0);
+  transition: var(--transistion);
+}
+
+@media (min-width: 671px) {
+  .footer {
+    padding-bottom: 60px;
+  }
+}
+
+.footer__main-block {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 670px) {
+  .footer__main-block {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer__content {
+  border-bottom-left-radius: 8px;
+  border-top-left-radius: 8px;
+  height: 100%;
+  background-color: var(--dark-gray-color);
+}
+
+@media (max-width: 670px) {
+  .footer__content {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+}
+
+.footer__navigation {
+  background-color: var(--grey-color);
+  border-top-left-radius: 8px;
+}
+
+@media (max-width: 779px) {
+  .footer__navigation {
+    display: none;
+  }
+}
+
+.footer__navigation-list {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.footer__navigation-item {
+  display: flex;
+}
+
+.footer__navigation-item:nth-last-child(2) {
+  margin-left: auto;
+}
+
+.footer__navigation-link {
+  height: 100%;
+  padding: 12px 24px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--container-and-text-white-color);
+}
+
+.footer__navigation-link:focus-visible {
+  outline: none;
+}
+
+.footer__navigation-link:focus {
+  transition: var(--transistion);
+  background-color: var(--footer-black-color);
+}
+
+/* стиль на нижнюю черту прописан в header */
+.footer__navigation-link:hover .footer__navigation-span::after {
+  transform: scaleX(1);
+}
+
+.footer__navigation-link:active {
+  transition: var(--transistion);
+  background-color: var(--dark-gray-color);
+}
+
+.footer__text-block {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 456px;
+  padding: 24px;
+}
+
+@media (max-width: 670px) {
+  .footer__text-block {
+    max-width: 100%;
+  }
+}
+
+.footer__text {
+  font-size: 12px;
+  font-weight: 300;
+  color: var(--primary-color-3);
+}
+
+.footer__brand-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom-right-radius: 8px;
+  border-top-right-radius: 8px;
+  height: 100%;
+  background-color: var(--primary-color-1);
+}
+
+@media (max-width: 670px) {
+  .footer__brand-container {
+    border-bottom-left-radius: 8px;
+    border-top-right-radius: 0;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+}
+
+.footer__brand-link {
+  display: flex;
+}
+
+.footer__brand {
+  width: 100%;
+  max-width: 144px;
+}
+
+.footer__copyright-container {
+  display: flex;
+  justify-content: space-between;
+  background-color: var(--primary-color-1);
+  font-size: 12px;
+  color: var(--primary-color-4--opacity-0-4);
+  border-radius: 8px;
+  padding: 16px 24px;
+}
+
+@media (max-width: 1060px) {
+  .footer__copyright-container {
+    flex-direction: column-reverse;
+    align-items: center;
+  }
+}
+
+@media (max-width: 670px) {
+  .footer__copyright-container {
+    background-color: var(--footer-black-color);
+  }
+}
+
+.footer__copyright a {
+  color: inherit;
+  transition: color .2s;
+}
+
+.footer__copyright a:hover,
+.footer__copyright a:focus {
+  color: var(--primary-color-3);
+}
+
+.footer__documents-list {
+  display: flex;
+}
+
+@media (max-width: 1060px) {
+  .footer__documents-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    margin-bottom: 16px;
+    row-gap: 8px;
+  }
+}
+
+.footer__document:not(:first-child) {
+  padding-left: 5px;
+}
+
+.footer__document:not(:last-child) {
+  padding-right: 5px;
+}
+
+@media (max-width: 1060px) {
+  .footer__copyright {
+    width: fit-content;
+  }
+
+  .footer__documents-list {
+    width: fit-content;
+  }
+
+  .footer__document {
+    text-align: center;
+  }
+}
+
+@media (min-width: 930px) {
+  .footer__document:nth-child(2) {
+    border-left: 1px solid var(--dark-gray-color);
+    border-right: 1px solid var(--dark-gray-color);
+  }
+}
+
+.footer__document-link {
+  position: relative;
+  color: var(--primary-color-4--opacity-0-4);
+}
+
+.footer__document-link:focus-visible::after {
+  background-color: var(--primary-color-4--opacity-0-4);
+  transform: scaleX(1);
+}
+
+.footer__document-link:focus-visible {
+  outline: none;
+}
+
+.footer__document:hover .footer__document-link::after {
+  background-color: var(--primary-color-4--opacity-0-4);
+  transform: scaleX(1);
+}
