@@ -86,6 +86,10 @@ final class EntriesSamples
     bool $onlyTranslated = false
   ) : array
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return [];
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -177,6 +181,10 @@ final class EntriesSamples
     bool $onlyTranslated = false
   ) : int
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return 0;
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
     

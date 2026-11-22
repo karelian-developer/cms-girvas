@@ -884,347 +884,349 @@ final class Template implements ThemeInterface
           $themeVariablesArray['FORM_' . $themeFormNameVariable] = $form->assembly();
         }
 
-        $entriesSamples = new EntriesSamples($this->CMSCore);
-        $entriesSamplesArray = $entriesSamples->getAll();
+        if (!$CMSCore->isComponentEnabled('entries')) {
+          $entriesSamples = new EntriesSamples($this->CMSCore);
+          $entriesSamplesArray = $entriesSamples->getAll();
 
-        foreach ($entriesSamplesArray as $entriesSample) {
-          $entriesSample->initData(['name', 'texts', 'metadata']);
+          foreach ($entriesSamplesArray as $entriesSample) {
+            $entriesSample->initData(['name', 'texts', 'metadata']);
 
-          $themeNameCamelCase = function($string): string {
-            $parts = explode('-', $string);
-            $parts = array_map('ucfirst', $parts);
-            return lcfirst(implode('', $parts));
-          };
+            $themeNameCamelCase = function($string): string {
+              $parts = explode('-', $string);
+              $parts = array_map('ucfirst', $parts);
+              return lcfirst(implode('', $parts));
+            };
 
-          $themeNameUpperCase = function($string): string {
-            $parts = explode('-', $string);
-            $parts = array_map('strtoupper', $parts);
-            return strtoupper(implode('_', $parts));
-          };
-          
-          $themeSamplePath = 'templates/samples/' . $themeNameCamelCase($entriesSample->getName());
-
-          $entriesAssembled = [];
-          $entriesArray = $entriesSample->getEntries(isPublished: true, localeName: $localeName, onlyTranslated: true);
-          if (count($entriesArray) > 0) {
-            foreach ($entriesArray as $entry) {
-              $entry->initData(['name', 'texts', 'metadata', 'categoryID', 'createdUnixTimestamp', 'updatedUnixTimestamp']);
-            }
-          }
-
-          $entriesSortVariablesMethods = [
-            1 => 'getPublishedUnixTimestamp',
-            2 => 'getCreatedUnixTimestamp',
-            3 => 'getViewsCount',
-            4 => 'getCommentsCount',
-            5 => 'getRelevancePoints',
-          ];
-
-          $entriesSampleSortTypeID = $entriesSample->getSortTypeID();
-          
-          if (array_key_exists($entriesSampleSortTypeID, $entriesSortVariablesMethods)) {
-            $entriesSortVariableMethod = $entriesSortVariablesMethods[$entriesSampleSortTypeID];
-            $isReverse = true;
-
-            usort($entriesArray, function($a, $b) use ($entriesSortVariableMethod, $isReverse) {
-                $result = $a->$entriesSortVariableMethod() <=> $b->$entriesSortVariableMethod();
-                return ($isReverse) ? -$result : $result;
-            });
-          }
-
-          $entriesSampleTemplateContent = ThemeCollector::getTemplateFileContent(
-            $this->CMSCore->theme,
-            $themeSamplePath . '/item.tpl'
-          );
-
-          foreach ($entriesArray as $entry) {
-            $templatesAssembled = [];
-
-            $entryCategory = $entry->getCategory();
-            $entryAdditionalFieldsData = $entry->getAdditionalFieldsData();
+            $themeNameUpperCase = function($string): string {
+              $parts = explode('-', $string);
+              $parts = array_map('strtoupper', $parts);
+              return strtoupper(implode('_', $parts));
+            };
             
-            if (count($entryAdditionalFieldsData) > 0) {
-              foreach ($entryAdditionalFieldsData as $name => $data) {
-                $nameTransformed = preg_split('/(?=[A-Z])/', $name);
-                $nameTransformed = implode('_', $nameTransformed);
-                $variableName = 'ENTRY_ADDITIONAL_DATA_' . strtoupper($nameTransformed);
+            $themeSamplePath = 'templates/samples/' . $themeNameCamelCase($entriesSample->getName());
 
-                if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, $variableName)) {
-                  ThemeCollector::addTemplateVariable(
-                    $templatesAssembled,
-                    $variableName,
-                    $data
-                  );
-                }
+            $entriesAssembled = [];
+            $entriesArray = $entriesSample->getEntries(isPublished: true, localeName: $localeName, onlyTranslated: true);
+            if (count($entriesArray) > 0) {
+              foreach ($entriesArray as $entry) {
+                $entry->initData(['name', 'texts', 'metadata', 'categoryID', 'createdUnixTimestamp', 'updatedUnixTimestamp']);
               }
             }
+
+            $entriesSortVariablesMethods = [
+              1 => 'getPublishedUnixTimestamp',
+              2 => 'getCreatedUnixTimestamp',
+              3 => 'getViewsCount',
+              4 => 'getCommentsCount',
+              5 => 'getRelevancePoints',
+            ];
+
+            $entriesSampleSortTypeID = $entriesSample->getSortTypeID();
             
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CATEGORY_TITLE')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_CATEGORY_TITLE',
-                $entryCategory->getTitle($localeName)
-              );
+            if (array_key_exists($entriesSampleSortTypeID, $entriesSortVariablesMethods)) {
+              $entriesSortVariableMethod = $entriesSortVariablesMethods[$entriesSampleSortTypeID];
+              $isReverse = true;
+
+              usort($entriesArray, function($a, $b) use ($entriesSortVariableMethod, $isReverse) {
+                  $result = $a->$entriesSortVariableMethod() <=> $b->$entriesSortVariableMethod();
+                  return ($isReverse) ? -$result : $result;
+              });
             }
 
-            $entryCreatedUnixTimestamp = $entry->getCreatedUnixTimestamp();
-            $entryPublishedUnixTimestamp = $entry->getPublishedUnixTimestamp();
-            $entryUpdatedUnixTimestamp = $entry->getUpdatedUnixTimestamp();
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_CREATED_DATE_TIMESTAMP',
-                date('d.m.Y H:i:s', $entryCreatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_PUBLISHED_DATE_TIMESTAMP',
-                $entryPublishedUnixTimestamp > 0
-                  ? date('d.m.Y H:i:s', $entryPublishedUnixTimestamp)
-                  : '-'
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_UPDATED_DATE_TIMESTAMP',
-                date('d.m.Y H:i:s', $entryUpdatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_WITHOUT_TIME')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_CREATED_DATE_TIMESTAMP_WITHOUT_TIME',
-                date('d.m.Y', $entryCreatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_WITHOUT_TIME')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_PUBLISHED_DATE_TIMESTAMP_WITHOUT_TIME',
-                $entryPublishedUnixTimestamp > 0
-                  ? date('d.m.Y', $entryPublishedUnixTimestamp)
-                  : '-'
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_WITHOUT_TIME')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_UPDATED_DATE_TIMESTAMP_WITHOUT_TIME',
-                date('d.m.Y', $entryUpdatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_WITHOUT_DATE')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_CREATED_DATE_TIMESTAMP_WITHOUT_DATE',
-                date('H:i:s', $entryCreatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_WITHOUT_DATE')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_PUBLISHED_DATE_TIMESTAMP_WITHOUT_DATE',
-                $entryPublishedUnixTimestamp > 0
-                  ? date('H:i:s', $entryPublishedUnixTimestamp)
-                  : '-'
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_WITHOUT_DATE')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_UPDATED_DATE_TIMESTAMP_WITHOUT_DATE',
-                date('H:i:s', $entryUpdatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601',
-                date('Y-m-dH:i:s', $entryCreatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601',
-                $entryPublishedUnixTimestamp > 0
-                  ? date('Y-m-dH:i:s', $entryPublishedUnixTimestamp)
-                  : '-'
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601',
-                date('Y-m-dH:i:s', $entryUpdatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME',
-                date('Y-m-d', $entryCreatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME',
-                $entryPublishedUnixTimestamp > 0
-                  ? date('Y-m-d', $entryPublishedUnixTimestamp)
-                  : '-'
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME',
-                date('Y-m-d', $entryUpdatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE',
-                date('H:i:s', $entryCreatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE',
-                $entryPublishedUnixTimestamp > 0
-                  ? date('H:i:s', $entryPublishedUnixTimestamp)
-                  : '-'
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE',
-                date('H:i:s', $entryUpdatedUnixTimestamp)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_ID')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_ID',
-                $entry->getID()
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_NAME')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_NAME',
-                $entry->getName()
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_TITLE')) {
-              $value = $entry !== null ? $entry->getTitle($localeName) : '';
-
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_TITLE',
-                str_replace(
-                  ThemeCollector::DECODED_ENTITIES,
-                  ThemeCollector::SAFE_SYMBOLS,
-                  htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
-                )
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_DESCRIPTION')) {
-              $value = $entry !== null ? $entry->getDescription($localeName) : '';
-
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_DESCRIPTION',
-                str_replace(
-                  ThemeCollector::DECODED_ENTITIES,
-                  ThemeCollector::SAFE_SYMBOLS,
-                  htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
-                )
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_URL')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_URL',
-                $entry->getURL()
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PREVIEW_URL')) {
-              $themePropertySamplePreviewWidthName = 'ENTRIES_SAMPLE_' . $themeNameUpperCase($entriesSample->getName()) . '_PREVIEW_WIDTH';
-              $themePropertySamplePreviewWidthConstant = get_class($this->core) . '::' . $themePropertySamplePreviewWidthName;
-              $samplePreviewWidth = defined($themePropertySamplePreviewWidthConstant)
-                ? constant($themePropertySamplePreviewWidthConstant)
-                : -1;
-
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_PREVIEW_URL',
-                $entry->getPreviewURL($samplePreviewWidth) !== ''
-                  ? $entry->getPreviewURL($samplePreviewWidth)
-                  : Entry::getPreviewDefaultURL($this->CMSCore, 512)
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PREVIEW_DIRECTORY_URL')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_PREVIEW_DIRECTORY_URL',
-                $entry->getPreviewDirectoryURL()
-              );
-            }
-
-            if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CATEGORY_URL')) {
-              ThemeCollector::addTemplateVariable(
-                $templatesAssembled,
-                'ENTRY_CATEGORY_URL',
-                $entryCategory->getURL()
-              );
-            }
-
-            $templatesAssembled = array_merge($templatesAssembled, $themeVariablesArray);
-
-            $entriesAssembled[] = ThemeCollector::assemblyFileContent(
-              $this->CMSCore->theme, $themeSamplePath . '/item.tpl',
-              $templatesAssembled
+            $entriesSampleTemplateContent = ThemeCollector::getTemplateFileContent(
+              $this->CMSCore->theme,
+              $themeSamplePath . '/item.tpl'
             );
-          }
 
-          $themeSampleNameVariable = strtoupper(str_replace('-', '_', $entriesSample->getName()));
-          $themeVariablesArray['ENTRIES_SAMPLE_' . $themeSampleNameVariable] = ThemeCollector::assemblyFileContent($this->CMSCore->theme, $themeSamplePath . '/wrapper.tpl', [
-            'SAMPLE_ENTRIES_LIST' => implode('', $entriesAssembled),
-            'SAMPLE_TITLE' => $entriesSample->getTitle($localeName),
-            'SAMPLE_DESCRIPTION' => $entriesSample->getDescription($localeName)
-          ]);
+            foreach ($entriesArray as $entry) {
+              $templatesAssembled = [];
+
+              $entryCategory = $entry->getCategory();
+              $entryAdditionalFieldsData = $entry->getAdditionalFieldsData();
+              
+              if (count($entryAdditionalFieldsData) > 0) {
+                foreach ($entryAdditionalFieldsData as $name => $data) {
+                  $nameTransformed = preg_split('/(?=[A-Z])/', $name);
+                  $nameTransformed = implode('_', $nameTransformed);
+                  $variableName = 'ENTRY_ADDITIONAL_DATA_' . strtoupper($nameTransformed);
+
+                  if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, $variableName)) {
+                    ThemeCollector::addTemplateVariable(
+                      $templatesAssembled,
+                      $variableName,
+                      $data
+                    );
+                  }
+                }
+              }
+              
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CATEGORY_TITLE')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_CATEGORY_TITLE',
+                  $entryCategory->getTitle($localeName)
+                );
+              }
+
+              $entryCreatedUnixTimestamp = $entry->getCreatedUnixTimestamp();
+              $entryPublishedUnixTimestamp = $entry->getPublishedUnixTimestamp();
+              $entryUpdatedUnixTimestamp = $entry->getUpdatedUnixTimestamp();
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_CREATED_DATE_TIMESTAMP',
+                  date('d.m.Y H:i:s', $entryCreatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_PUBLISHED_DATE_TIMESTAMP',
+                  $entryPublishedUnixTimestamp > 0
+                    ? date('d.m.Y H:i:s', $entryPublishedUnixTimestamp)
+                    : '-'
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_UPDATED_DATE_TIMESTAMP',
+                  date('d.m.Y H:i:s', $entryUpdatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_WITHOUT_TIME')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_CREATED_DATE_TIMESTAMP_WITHOUT_TIME',
+                  date('d.m.Y', $entryCreatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_WITHOUT_TIME')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_PUBLISHED_DATE_TIMESTAMP_WITHOUT_TIME',
+                  $entryPublishedUnixTimestamp > 0
+                    ? date('d.m.Y', $entryPublishedUnixTimestamp)
+                    : '-'
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_WITHOUT_TIME')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_UPDATED_DATE_TIMESTAMP_WITHOUT_TIME',
+                  date('d.m.Y', $entryUpdatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_WITHOUT_DATE')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_CREATED_DATE_TIMESTAMP_WITHOUT_DATE',
+                  date('H:i:s', $entryCreatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_WITHOUT_DATE')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_PUBLISHED_DATE_TIMESTAMP_WITHOUT_DATE',
+                  $entryPublishedUnixTimestamp > 0
+                    ? date('H:i:s', $entryPublishedUnixTimestamp)
+                    : '-'
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_WITHOUT_DATE')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_UPDATED_DATE_TIMESTAMP_WITHOUT_DATE',
+                  date('H:i:s', $entryUpdatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601',
+                  date('Y-m-dH:i:s', $entryCreatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601',
+                  $entryPublishedUnixTimestamp > 0
+                    ? date('Y-m-dH:i:s', $entryPublishedUnixTimestamp)
+                    : '-'
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601',
+                  date('Y-m-dH:i:s', $entryUpdatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME',
+                  date('Y-m-d', $entryCreatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME',
+                  $entryPublishedUnixTimestamp > 0
+                    ? date('Y-m-d', $entryPublishedUnixTimestamp)
+                    : '-'
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_TIME',
+                  date('Y-m-d', $entryUpdatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_CREATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE',
+                  date('H:i:s', $entryCreatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_PUBLISHED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE',
+                  $entryPublishedUnixTimestamp > 0
+                    ? date('H:i:s', $entryPublishedUnixTimestamp)
+                    : '-'
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_UPDATED_DATE_TIMESTAMP_ISO_8601_WITHOUT_DATE',
+                  date('H:i:s', $entryUpdatedUnixTimestamp)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_ID')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_ID',
+                  $entry->getID()
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_NAME')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_NAME',
+                  $entry->getName()
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_TITLE')) {
+                $value = $entry !== null ? $entry->getTitle($localeName) : '';
+
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_TITLE',
+                  str_replace(
+                    ThemeCollector::DECODED_ENTITIES,
+                    ThemeCollector::SAFE_SYMBOLS,
+                    htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
+                  )
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_DESCRIPTION')) {
+                $value = $entry !== null ? $entry->getDescription($localeName) : '';
+
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_DESCRIPTION',
+                  str_replace(
+                    ThemeCollector::DECODED_ENTITIES,
+                    ThemeCollector::SAFE_SYMBOLS,
+                    htmlspecialchars($value, ENT_QUOTES, 'UTF-8')
+                  )
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_URL')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_URL',
+                  $entry->getURL()
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PREVIEW_URL')) {
+                $themePropertySamplePreviewWidthName = 'ENTRIES_SAMPLE_' . $themeNameUpperCase($entriesSample->getName()) . '_PREVIEW_WIDTH';
+                $themePropertySamplePreviewWidthConstant = get_class($this->core) . '::' . $themePropertySamplePreviewWidthName;
+                $samplePreviewWidth = defined($themePropertySamplePreviewWidthConstant)
+                  ? constant($themePropertySamplePreviewWidthConstant)
+                  : -1;
+
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_PREVIEW_URL',
+                  $entry->getPreviewURL($samplePreviewWidth) !== ''
+                    ? $entry->getPreviewURL($samplePreviewWidth)
+                    : Entry::getPreviewDefaultURL($this->CMSCore, 512)
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_PREVIEW_DIRECTORY_URL')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_PREVIEW_DIRECTORY_URL',
+                  $entry->getPreviewDirectoryURL()
+                );
+              }
+
+              if (ThemeCollector::existsTemplateVariable($entriesSampleTemplateContent, 'ENTRY_CATEGORY_URL')) {
+                ThemeCollector::addTemplateVariable(
+                  $templatesAssembled,
+                  'ENTRY_CATEGORY_URL',
+                  $entryCategory->getURL()
+                );
+              }
+
+              $templatesAssembled = array_merge($templatesAssembled, $themeVariablesArray);
+
+              $entriesAssembled[] = ThemeCollector::assemblyFileContent(
+                $this->CMSCore->theme, $themeSamplePath . '/item.tpl',
+                $templatesAssembled
+              );
+            }
+
+            $themeSampleNameVariable = strtoupper(str_replace('-', '_', $entriesSample->getName()));
+            $themeVariablesArray['ENTRIES_SAMPLE_' . $themeSampleNameVariable] = ThemeCollector::assemblyFileContent($this->CMSCore->theme, $themeSamplePath . '/wrapper.tpl', [
+              'SAMPLE_ENTRIES_LIST' => implode('', $entriesAssembled),
+              'SAMPLE_TITLE' => $entriesSample->getTitle($localeName),
+              'SAMPLE_DESCRIPTION' => $entriesSample->getDescription($localeName)
+            ]);
+          }
         }
       }
 

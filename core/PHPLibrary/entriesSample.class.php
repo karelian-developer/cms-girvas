@@ -350,6 +350,10 @@ class EntriesSample implements EntityTypeContent
     bool $onlyTranslated = true
   ) : array
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return [];
+    }
+
     $categories = $this->getCategories();
 
     if (count($categories) > 0) {
@@ -400,6 +404,10 @@ class EntriesSample implements EntityTypeContent
    */
   public function getEntriesCount(string $localeName = 'en_US', bool $onlyTranslated = true) : int
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return 0;
+    }
+
     $entries = $this->getEntries([], false, $localeName, $onlyTranslated);
     return count($entries);
   }
@@ -460,6 +468,10 @@ class EntriesSample implements EntityTypeContent
    */
   public static function existsByID(SystemCore $CMSCore, int $id) : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return false;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -504,6 +516,10 @@ class EntriesSample implements EntityTypeContent
    */
   public static function existsByName(SystemCore $CMSCore, string $name) : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return false;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -548,6 +564,10 @@ class EntriesSample implements EntityTypeContent
    */
   public static function getByName(SystemCore $CMSCore, string $name) : EntriesSample|null
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -595,6 +615,10 @@ class EntriesSample implements EntityTypeContent
    */
   public static function create(SystemCore $CMSCore, string $name, array $texts, array $metadata = []) : EntriesSample|null
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
     
@@ -680,6 +704,10 @@ class EntriesSample implements EntityTypeContent
    */
   public function update(array $data) : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -761,6 +789,10 @@ class EntriesSample implements EntityTypeContent
    */
   public function delete() : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
