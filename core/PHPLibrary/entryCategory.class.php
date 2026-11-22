@@ -424,6 +424,10 @@ class EntryCategory implements EntityTypeContent
     bool $onlyTranslated = false
   ) : array
   {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return [];
+    }
+
     if (!$includeChildren) {
       return (new Entries($this->CMSCore))->getByCategoryID(
         $this->id,
@@ -464,6 +468,10 @@ class EntryCategory implements EntityTypeContent
     bool $onlyTranslated = false
   ) : int
   {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return 0;
+    }
+
     if (!$includeChildren) {
       return (new Entries($this->CMSCore))->getCountByCategoryID(
         $this->id,
@@ -490,6 +498,10 @@ class EntryCategory implements EntityTypeContent
    */
   public function getChildCategoriesIDs() : array
   {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return [];
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -581,6 +593,10 @@ class EntryCategory implements EntityTypeContent
    */
   public static function existsByID(SystemCore $CMSCore, int $categoryID) : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return false;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -625,6 +641,10 @@ class EntryCategory implements EntityTypeContent
    */
   public static function existsByName(SystemCore $CMSCore, string $categoryName) : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return false;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -669,6 +689,10 @@ class EntryCategory implements EntityTypeContent
    */
   public static function getByName(SystemCore $CMSCore, string $categoryName) : ?EntryCategory
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -717,6 +741,10 @@ class EntryCategory implements EntityTypeContent
    */
   public static function create(SystemCore $CMSCore, string $name, int $parentID, array $texts, array $metadata = []) : ?EntryCategory
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -804,6 +832,10 @@ class EntryCategory implements EntityTypeContent
    */
   public function update(array $data) : bool
   {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return false;
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -885,6 +917,10 @@ class EntryCategory implements EntityTypeContent
    */
   public function delete() : bool
   {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return false;
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
     
