@@ -41,7 +41,8 @@
 .main__page_entry .grid-table__cell_text .cell__title {
   text-transform: uppercase;
   font-weight: 500;
-  font-size: 16px;
+  font-size: 14px;
+  color: var(--common-main-color-4);
 }
 
 .main__page_entry .grid-table__cell_text .cell__title:not(:last-child) {
@@ -50,7 +51,7 @@
 
 .main__page_entry .grid-table__cell_text .cell__description {
   font-size: 14px;
-  opacity: .6;
+  color: var(--common-main-color-3);
 }
 
 .main__page_entry .grid-table__cell_data {
