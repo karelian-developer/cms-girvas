@@ -1435,9 +1435,7 @@ final class Template implements ThemeInterface
     $themeName = $this->getName();
     $themeCategory = $this->getCategory();
 
-    $themeCoreNamespaceNotBase = '\\themes\\' . $themeCategory . '\\' . $themeName . '\\Core';
-    $themeCoreNamespaceBase = '\\themes\\' . $themeName . '\\Core';
-
+    $themeCoreNamespace = '\\themes\\' . $themeCategory . '\\' . $themeName . '\\Core';
     return $themeCategory !== 'base' ? $themeCoreNamespaceNotBase : $themeCoreNamespaceBase;
   }
   
