@@ -7,6 +7,7 @@
 'use strict';
 
 import {Interactive} from "../../../core/JSLibrary/interactive.class.js";
+import {BodyBackground} from "./core/JSCore/bodyBackground.class.js";
 
 export class Core {
   constructor(CMSCore) {
@@ -14,7 +15,7 @@ export class Core {
   }
 
   init() {
-    // ...
+    const bodyBackground = new BodyBackground();
   }
 }
 
