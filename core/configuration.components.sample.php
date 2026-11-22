@@ -30,4 +30,5 @@
 $configuration = [
   'entries'        => true,  // Записи
   'staticPages'    => true,  // Статические страницы
+  'compositePages' => true,  // Сборные страницы
 ];
