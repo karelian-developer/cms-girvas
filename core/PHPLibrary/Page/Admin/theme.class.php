@@ -22,20 +22,20 @@ namespace core\PHPLibrary\Page\Admin;
 
 use \core\PHPLibrary\InterfacePage as InterfacePage;
 use \core\PHPLibrary\SystemCore as SystemCore;
-use \core\PHPLibrary\Template as Template;
-use \core\PHPLibrary\Template\EnumMetadata as ThemeEnumMetadata;
-use \core\PHPLibrary\Template\EnumWeight as ThemeEnumWeight;
+use \core\PHPLibrary\Theme as Template;
+use \core\PHPLibrary\Theme\EnumMetadata as ThemeEnumMetadata;
+use \core\PHPLibrary\Theme\EnumWeight as ThemeEnumWeight;
 use \core\PHPLibrary\Modules as Modules;
 use \core\PHPLibrary\NadvoParse as NadvoParse;
-use \core\PHPLibrary\Template as Theme;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme as Theme;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\Page as Page;
 use \core\PHPLibrary\TraitPage as TraitPage;
 use \core\PHPLibrary\User as User;
 use \core\PHPLibrary\UserGroup as UserGroup;
 use \DOMDocument as DOMDocument;
 
-class PageTemplate implements InterfacePage
+class PageTheme implements InterfacePage
 {
   use TraitPage;
 

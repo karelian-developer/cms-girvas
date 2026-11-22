@@ -21,10 +21,10 @@
 namespace themes\default;
 
 use \core\PHPLibrary\SystemCore\Locale as CMSLocale;
-use \core\PHPLibrary\Template as Theme;
+use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\ThemeInterface as ThemeInterface;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
-use \core\PHPLibrary\Template\InterfaceCore as ThemeInterfaceCore;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\InterfaceCore as ThemeInterfaceCore;
 use \DOMDocument as DOMDocument;
 use \DOMImplementation as DOMImplementation;
 

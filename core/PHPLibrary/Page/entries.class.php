@@ -29,7 +29,7 @@ use \core\PHPLibrary\Parsedown as Parsedown;
 use \core\PHPLibrary\Entries as Entries;
 use \core\PHPLibrary\Entry as Entry;
 use \core\PHPLibrary\EntryCategory as EntryCategory;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\User as User;
 
 class PageEntries implements InterfacePage

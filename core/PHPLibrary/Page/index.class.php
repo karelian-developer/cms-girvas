@@ -25,7 +25,7 @@ use \core\PHPLibrary\SystemCore as SystemCore;
 use \core\PHPLibrary\SystemCore\Locale as SystemCoreLocale;
 use \core\PHPLibrary\Entries as Entries;
 use \core\PHPLibrary\Entry as Entry;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\Page as Page;
 use \DOMDocument as DOMDocument;
 use \DOMXPath as DOMXPath;

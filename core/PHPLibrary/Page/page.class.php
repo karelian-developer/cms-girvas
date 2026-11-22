@@ -29,7 +29,7 @@ use \core\PHPLibrary\PageStatic as PageStatic;
 use \core\PHPLibrary\PageStatic\Version as PageStaticVersion;
 use \core\PHPLibrary\NadvoParse as NadvoParse;
 use \core\PHPLibrary\SystemCore\Locale as SystemCoreLocale;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\User as User;
 use \DateTime as DateTime;
 use \DateTimeZone as DateTimeZone;

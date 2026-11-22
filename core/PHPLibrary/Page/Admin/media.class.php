@@ -25,8 +25,8 @@ use \core\PHPLibrary\SystemCore as SystemCore;
 use \core\PHPLibrary\User as User;
 use \core\PHPLibrary\UserGroup as UserGroup;
 use \core\PHPLibrary\Parsedown as Parsedown;
-use \core\PHPLibrary\Template as Template;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme as Template;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\Page as Page;
 use \core\PHPLibrary\Pagination as Pagination;
 

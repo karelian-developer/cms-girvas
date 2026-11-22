@@ -15,7 +15,7 @@ if (!defined('IS_NOT_HACKED')) {
 
 use \core\PHPLibrary\SystemCore\File\EnumFormat as FileFormat;
 use \core\PHPLibrary\SystemCore\File\Converter as FileConverter;
-use \core\PHPLibrary\Template as Theme;
+use \core\PHPLibrary\Theme as Theme;
 
 if ($CMSCore->client->isLogged(2)) {
   $clientUser = $CMSCore->client->getUser(2);

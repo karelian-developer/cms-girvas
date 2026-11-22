@@ -18,10 +18,10 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace core\PHPLibrary\Template;
+namespace core\PHPLibrary\Theme;
 
 use \core\PHPLibrary\SystemCore\ConfiguratorInterface as CMSConfiguratorInterface;
-use \core\PHPLibrary\Template\InterfaceCore as ThemeInterfaceCore;
+use \core\PHPLibrary\Theme\InterfaceCore as ThemeInterfaceCore;
 use \InvalidArgumentException as InvalidArgumentException;
 
 class Manifest

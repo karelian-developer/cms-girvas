@@ -18,12 +18,12 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace core\PHPLibrary\Template;
+namespace core\PHPLibrary\Theme;
 
 use \DOMDocument as DOMDocument;
 use \core\PHPLibrary\SystemCore as CMSCore;
 use \core\PHPLibrary\CoreInterface as CoreInterface;
-use \core\PHPLibrary\Template as Theme;
+use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\LocaleInterface as LocaleInterface;
 
 final class Locale implements LocaleInterface

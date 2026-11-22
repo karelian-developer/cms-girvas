@@ -18,17 +18,27 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace core\PHPLibrary\Template;
+namespace core\PHPLibrary\Theme;
 
-enum EnumWeight
+enum EnumMetadata
 {
-  case BYTES;
-  case KILOBYTES;
-  case MEGABYTES;
-  case GIGABYTES;
-  case TERABYTES;
-  case PETABYTES;
-  case EXABYTES;
-  case ZETTABYTES;
-  case YOTTABYTES;
+  case AUTHOR_NAME;
+  case AUTHOR_CODE_NAME;
+  case AUTHOR_CODE_SERVER_NAME;
+  case AUTHOR_CODE_CLIENT_NAME;
+  case AUTHOR_DESIGNER_NAME;
+  case AUTHOR_LAYOUT_NAME;
+  case AUTHOR_SITE_LINK;
+  case AUTHOR_SOCIAL_VK_LINK;
+  case AUTHOR_SOCIAL_OK_LINK;
+  case AUTHOR_SOCIAL_MAX_LINK;
+  case AUTHOR_SOCIAL_TELEGRAM_LINK;
+  case CATEGORY_NAME;
+  case TYPE_NAME;
+  case WEIGHT;
+  case DATETIME_CREATED_UNIX;
+  case DATETIME_UPDATED_UNIX;
+  case VERSION;
+  case CMS_VERSION;
+  case CMS_MODULES_DEPENDENCY;
 }

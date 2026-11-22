@@ -20,7 +20,7 @@
 
 namespace core\PHPLibrary;
 
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 
 class Page implements InterfacePage
 {

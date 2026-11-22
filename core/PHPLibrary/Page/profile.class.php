@@ -28,7 +28,7 @@ use \core\PHPLibrary\Parsedown as Parsedown;
 use \core\PHPLibrary\User as User;
 use \core\PHPLibrary\User\Consent as UserConsent;
 use \core\PHPLibrary\SystemCore\Locale as SystemCoreLocale;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\SystemCore\Report as Report;
 
 class PageProfile implements InterfacePage

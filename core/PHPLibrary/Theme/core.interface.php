@@ -18,27 +18,17 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace core\PHPLibrary\Template;
+namespace core\PHPLibrary\Theme;
 
-enum EnumMetadata
+use \core\PHPLibrary\Theme as Theme;
+
+interface InterfaceCore
 {
-  case AUTHOR_NAME;
-  case AUTHOR_CODE_NAME;
-  case AUTHOR_CODE_SERVER_NAME;
-  case AUTHOR_CODE_CLIENT_NAME;
-  case AUTHOR_DESIGNER_NAME;
-  case AUTHOR_LAYOUT_NAME;
-  case AUTHOR_SITE_LINK;
-  case AUTHOR_SOCIAL_VK_LINK;
-  case AUTHOR_SOCIAL_OK_LINK;
-  case AUTHOR_SOCIAL_MAX_LINK;
-  case AUTHOR_SOCIAL_TELEGRAM_LINK;
-  case CATEGORY_NAME;
-  case TYPE_NAME;
-  case WEIGHT;
-  case DATETIME_CREATED_UNIX;
-  case DATETIME_UPDATED_UNIX;
-  case VERSION;
-  case CMS_VERSION;
-  case CMS_MODULES_DEPENDENCY;
+  public function __construct(Theme $themeBase);
+  public function getPrimaryColor() : string;
+  public function assembly() : void;
+  public function assemblyDocument() : string;
+  public function assemblyHeader() : string;
+  public function assemblyMain() : string;
+  public function assemblyFooter() : string;
 }

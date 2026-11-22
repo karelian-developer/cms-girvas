@@ -18,9 +18,9 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace core\PHPLibrary\Template;
+namespace core\PHPLibrary\Theme;
 
-use \core\PHPLibrary\Template as Theme;
+use \core\PHPLibrary\Theme as Theme;
 
 final class Debugger
 {

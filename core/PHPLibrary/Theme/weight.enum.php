@@ -18,17 +18,17 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace core\PHPLibrary\Template;
+namespace core\PHPLibrary\Theme;
 
-use \core\PHPLibrary\Template as Theme;
-
-interface InterfaceCore
+enum EnumWeight
 {
-  public function __construct(Theme $themeBase);
-  public function getPrimaryColor() : string;
-  public function assembly() : void;
-  public function assemblyDocument() : string;
-  public function assemblyHeader() : string;
-  public function assemblyMain() : string;
-  public function assemblyFooter() : string;
+  case BYTES;
+  case KILOBYTES;
+  case MEGABYTES;
+  case GIGABYTES;
+  case TERABYTES;
+  case PETABYTES;
+  case EXABYTES;
+  case ZETTABYTES;
+  case YOTTABYTES;
 }

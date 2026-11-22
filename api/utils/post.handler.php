@@ -16,8 +16,8 @@ if (!defined('IS_NOT_HACKED')) {
 
 use \core\PHPLibrary\Client\Session as ClientSession;
 use \core\PHPLibrary\NadvoParse as NadvoParse;
-use \core\PHPLibrary\Template as Theme;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme as Theme;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\Mail\SMTPClient as SMTPClient;
 use \core\PHPLibrary\PageStatic as PageStatic;
 use \core\PHPLibrary\User as User;

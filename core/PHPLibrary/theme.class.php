@@ -27,11 +27,11 @@ use \core\PHPLibrary\Factories\Content as CMSContent;
 use \core\PHPLibrary\SystemCore as SystemCore;
 use \core\PHPLibrary\SystemCore\Locale as SystemCoreLocale;
 use \core\PHPLibrary\SystemCore\FileConnector as SystemCoreFileConnector;
-use \core\PHPLibrary\Template\EnumMetadata as ThemeEnumMetadata;
-use \core\PHPLibrary\Template\EnumWeight as ThemeEnumWeight;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
-use \core\PHPLibrary\Template\InterfaceCore as ThemeInterfaceCore;
-use \core\PHPLibrary\Template\Locale as ThemeLocale;
+use \core\PHPLibrary\Theme\EnumMetadata as ThemeEnumMetadata;
+use \core\PHPLibrary\Theme\EnumWeight as ThemeEnumWeight;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\InterfaceCore as ThemeInterfaceCore;
+use \core\PHPLibrary\Theme\Locale as ThemeLocale;
 use \core\PHPLibrary\NadvoParse as NadvoParse;
 use \DOMDocument as DOMDocument;
 

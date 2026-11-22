@@ -12,9 +12,9 @@ namespace themes\install\default;
 
 use \core\PHPLibrary\SystemCore\Locale as CMSLocale;
 use \core\PHPLibrary\Database\QueryBuilder as DatabaseQueryBuilder;
-use \core\PHPLibrary\Template as Theme;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
-use \core\PHPLibrary\Template\InterfaceCore as ThemeInterfaceCore;
+use \core\PHPLibrary\Theme as Theme;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\InterfaceCore as ThemeInterfaceCore;
 use \DOMDocument as DOMDocument;
 use \DOMImplementation as DOMImplementation;
 

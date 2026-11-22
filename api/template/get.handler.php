@@ -14,8 +14,8 @@ if (!defined('IS_NOT_HACKED')) {
 }
 
 use \core\PHPLibrary\SystemCore\Locale as CMSLocale;
-use \core\PHPLibrary\Template as Theme;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme as Theme;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 
 /**
  * Сборка шаблона по запросу

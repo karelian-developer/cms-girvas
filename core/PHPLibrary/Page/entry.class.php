@@ -29,7 +29,7 @@ use \core\PHPLibrary\NadvoParse as NadvoParse;
 use \core\PHPLibrary\Entry as Entry;
 use \core\PHPLibrary\User as User;
 use \core\PHPLibrary\SystemCore\Locale as CMSLocale;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \DateTime as DateTime;
 use \DateTimeZone as DateTimeZone;
 use \DOMDocument as DOMDocument;

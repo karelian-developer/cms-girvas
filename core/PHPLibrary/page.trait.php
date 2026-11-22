@@ -20,7 +20,7 @@
 
 namespace core\PHPLibrary;
 
-use \core\PHPLibrary\Template\Collector as TemplateCollector;
+use \core\PHPLibrary\Theme\Collector as TemplateCollector;
 use \core\PHPLibrary\SystemCore as SystemCore;
 use \DOMDocument as DOMDocument;
 

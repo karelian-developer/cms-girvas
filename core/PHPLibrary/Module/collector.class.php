@@ -25,10 +25,10 @@ use \core\PHPLibrary\NadvoParse as NadvoParse;
 use \core\PHPLibrary\LocaleInterface as LocaleInterface;
 use \core\PHPLibrary\Module\Locale as ModuleLocale;
 use \core\PHPLibrary\InterfaceModule as ModuleInterface;
-use \core\PHPLibrary\Template as Theme;
+use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\ThemeInterface as ThemeInterface;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
-use \core\PHPLibrary\Template\InterfaceCore as ThemeInterfaceCore;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\InterfaceCore as ThemeInterfaceCore;
 use \DOMDocument as DOMDocument;
 
 final class Collector

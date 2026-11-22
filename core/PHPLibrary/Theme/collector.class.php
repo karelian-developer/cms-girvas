@@ -18,7 +18,7 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace core\PHPLibrary\Template;
+namespace core\PHPLibrary\Theme;
 
 use \core\PHPLibrary\Entities\Types\Content as EntityTypeContent;
 use \core\PHPLibrary\SystemCore as CMSCore;
@@ -26,9 +26,9 @@ use \core\PHPLibrary\SystemCore\Locale as SystemCoreLocale;
 use \core\PHPLibrary\NadvoParse as NadvoParse;
 use \core\PHPLibrary\LocaleInterface as LocaleInterface;
 use \core\PHPLibrary\Module\Locale as ModuleLocale;
-use \core\PHPLibrary\Template as Theme;
+use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\ThemeInterface as ThemeInterface;
-use \core\PHPLibrary\Template\InterfaceCore as ThemeInterfaceCore;
+use \core\PHPLibrary\Theme\InterfaceCore as ThemeInterfaceCore;
 use \DOMDocument as DOMDocument;
 
 final class Collector

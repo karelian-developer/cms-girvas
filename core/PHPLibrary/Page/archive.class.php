@@ -28,7 +28,7 @@ use \core\PHPLibrary\Pagination as Pagination;
 use \core\PHPLibrary\Entries as Entries;
 use \core\PHPLibrary\Entry as Entry;
 use \core\PHPLibrary\EntryCategory as EntryCategory;
-use \core\PHPLibrary\Template\Collector as ThemeCollector;
+use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \DOMDocument as DOMDocument;
 
 class PageArchive implements InterfacePage
