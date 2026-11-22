@@ -71,7 +71,7 @@
   "MAIN_NAVIGATION_MODULES_LABEL": "Modules",
   "MAIN_NAVIGATION_REPORTS_LABEL": "CMS reports",
   "MAIN_NAVIGATION_SETTINGS_CMS_LABEL": "CMS settings",
-  "MAIN_NAVIGATION_TEMPLATES_LABEL": "Templates",
+  "MAIN_NAVIGATION_THEMES_LABEL": "Themes",
   "MAIN_NAVIGATION_USERS_LABEL": "Users",
   "MODAL_ANONYMIZE_DESCRIPTION": "You are about to anonymize personal data of user &laquo;{LOGIN}&raquo;. The action is irreversible: email, name, IP, additional fields will be erased. Continue?",
   "MODAL_ANONYMIZE_TITLE": "Personal data anonymization",
