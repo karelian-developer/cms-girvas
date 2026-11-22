@@ -118,6 +118,12 @@ class PageEntriesComments implements InterfacePage
     ]
   ];
 
+  /**
+   * __construct
+   * 
+   * @param CoreInterface $CMSCore
+   * @param Page $page
+   */
   public function __construct(CoreInterface $CMSCore, Page $page)
   {
     $this->CMSCore = $CMSCore;
@@ -127,7 +133,7 @@ class PageEntriesComments implements InterfacePage
   /**
    * Получить группу текущего авторизованного пользователя админки
    * 
-   * @return UserGroup|null
+   * @return ?UserGroup
    */
   private function getCurrentUserGroup() : ?UserGroup
   {
@@ -211,6 +217,11 @@ class PageEntriesComments implements InterfacePage
    */
   public function initSubnavigation() : void
   {
+    // Скрываем подраздел, если компонент записей отключен в ядре
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return;
+    }
+    
     /** @var UserGroup|null $userGroup */
     $userGroup = $this->getCurrentUserGroup();
 
@@ -250,8 +261,19 @@ class PageEntriesComments implements InterfacePage
     return $basePath . '?' . implode('&', $parts);
   }
 
+  /**
+   * Сборка
+   * 
+   * @return void
+   */
   public function assembly() : void
   {
+    // Проверка активности компонента записей в ядре CMS
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      $this->assemblyError(403);
+      return;
+    }
+
     // Защита от прямого захода по URL без прав
     if (!$this->currentUserCanManageComments()) {
       $this->assemblyError(403);

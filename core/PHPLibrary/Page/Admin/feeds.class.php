@@ -136,6 +136,11 @@ class PageFeeds implements InterfacePage
    */
   public function initSubnavigation() : void
   {
+    // Скрываем подраздел, если компонент записей отключен в ядре
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return;
+    }
+    
     // Если нет прав на управление фидами — подразделы не собираем
     if (!$this->currentUserCanManageFeeds()) {
       return;
@@ -180,6 +185,12 @@ class PageFeeds implements InterfacePage
    */
   public function assembly() : void
   {
+    // Проверка активности компонента записей в ядре CMS
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      $this->assemblyError(403);
+      return;
+    }
+
     // Защита от прямого захода по URL без прав
     if (!$this->currentUserCanManageFeeds()) {
       $this->assemblyError(403);

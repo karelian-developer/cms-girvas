@@ -120,6 +120,11 @@ class PagePage implements InterfacePage
    */
   public function initSubnavigation() : void
   {
+    // Скрываем подраздел, если компонент записей отключен в ядре
+    if (!$this->CMSCore->isComponentEnabled('pagesStatic')) {
+      return;
+    }
+
     // Если нет прав на редактирование статических страниц — подразделы не собираем
     if (!$this->currentUserCanEditPages()) {
       return;
@@ -129,8 +134,19 @@ class PagePage implements InterfacePage
     $this->initAdminPanelSubnavigation($this->CMSCore, $themeSource);
   }
 
+  /**
+   * Сборка
+   * 
+   * @return void
+   */
   public function assembly() : void
   {
+    // Проверка активности компонента записей в ядре CMS
+    if (!$this->CMSCore->isComponentEnabled('pagesStatic')) {
+      $this->assemblyError(403);
+      return;
+    }
+
     // Защита от прямого захода по URL без прав
     if (!$this->currentUserCanEditPages()) {
       $this->assemblyError(403);

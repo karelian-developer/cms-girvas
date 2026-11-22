@@ -119,6 +119,11 @@ class PageEntry implements InterfacePage
    */
   public function initSubnavigation() : void
   {
+    // Скрываем подраздел, если компонент записей отключен в ядре
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return;
+    }
+
     // Если нет прав на редактирование записей — подразделы не собираем
     if (!$this->currentUserCanEditEntries()) {
       return;
@@ -128,8 +133,19 @@ class PageEntry implements InterfacePage
     $this->initAdminPanelSubnavigation($this->CMSCore, $themeSource);
   }
 
+  /**
+   * Сборка
+   * 
+   * @return void
+   */
   public function assembly() : void
   {
+    // Проверка активности компонента записей в ядре CMS
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      $this->assemblyError(403);
+      return;
+    }
+
     // Защита от прямого захода по URL без прав
     if (!$this->currentUserCanEditEntries()) {
       $this->assemblyError(403);
