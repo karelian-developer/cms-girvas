@@ -27,7 +27,7 @@ html {
 body {
   display: flex;
   background-attachment: fixed;
-  background-color: var(--common-main-color-2);
+  background-color: var(--common-main-color-1);
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center center;
