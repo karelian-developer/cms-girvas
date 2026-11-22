@@ -61,5 +61,6 @@ $configuration = [
     'vk' => '',
     'ok' => ''
   ],
-  'APISecret' => ''
+  'APISecret' => '',
+  'productKey' => ''
 ];
