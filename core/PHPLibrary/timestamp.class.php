@@ -21,7 +21,7 @@
 namespace core\PHPLibrary;
 
 /**
- * Templates
+ * Timestamp
  * 
  * Класс для работы с несколькими шаблонами CMS
  * 

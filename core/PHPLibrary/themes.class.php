@@ -21,29 +21,29 @@
 namespace core\PHPLibrary; 
 
 /**
- * Templates
+ * Themes
  * 
  * Класс для работы с несколькими шаблонами CMS
  * 
  * @author Andrey Shestakov <drelagas.new@yandex.ru>
  * @version 0.0.1-1
  */
-class Templates
+class Themes
 {
-  const RELATIVE_TEMPLATES_PATH = 'templates';
+  const RELATIVE_TEMPLATES_PATH = 'themes';
 
-  public static function getAbsoluteTemplatesPath() : string
+  public static function getAbsoluteThemesPath() : string
   {
     return CMS_ROOT_DIRECTORY . '/' . self::RELATIVE_TEMPLATES_PATH;
   }
 
-  public static function getInstalledTemplatesArray() : array
+  public static function getInstalledThemesArray() : array
   {
-    $themesDirectories = array_diff(scandir(self::getAbsoluteTemplatesPath()), ['.', '..']);
+    $themesDirectories = array_diff(scandir(self::getAbsoluteThemesPath()), ['.', '..']);
 
     if (!empty($themesDirectories)) {
       foreach ($themesDirectories as $directoryName) {
-        $directoryPath = self::getAbsoluteTemplatesPath() . '/' . $directoryName;
+        $directoryPath = self::getAbsoluteThemesPath() . '/' . $directoryName;
         if (!file_exists($directoryPath . '/installed')) {
           $themesDirectories = array_diff($themesDirectories, [$directoryName]);
         }
