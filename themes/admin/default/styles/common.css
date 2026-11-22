@@ -306,6 +306,8 @@ a:active {
     display: flex;
     align-items: center;
     background-color: var(--common-main-color-7);
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
     border-right: 4px solid var(--common-main-color-4);
     padding: 0;
     height: 100%;
