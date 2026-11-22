@@ -191,6 +191,10 @@
   overflow-x: auto;
 }
 
+.page__pagination:empty {
+  display: none;
+}
+
 .page__pagination:not(:last-child) {
   margin-bottom: 20px;
 }
