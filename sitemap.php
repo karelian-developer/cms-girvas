@@ -61,7 +61,7 @@ if (defined('IS_NOT_HACKED')) {
         }
       }
 
-      if ($CMSCore->isComponentEnabled('staticPagesies')) {
+      if ($CMSCore->isComponentEnabled('staticPages')) {
         // Перебор всех существующих статических страниц
         foreach ($pagesStatic->getAll() as $pageStatic) {
           $pageStatic->initData(['name', 'updatedUnixTimestamp', 'metadata', 'texts']);

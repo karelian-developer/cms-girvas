@@ -66,7 +66,7 @@ final class Pages
     string $sortRule = self::DEFAULT_SORT_RULE
   ) : array
   {
-    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$this->CMSCore->isComponentEnabled('staticPages')) {
       return [];
     }
 
@@ -164,7 +164,7 @@ final class Pages
    */
   public function getCountTotal(string $searchValue = '') : int
   {
-    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$this->CMSCore->isComponentEnabled('staticPages')) {
       return 0;
     }
 

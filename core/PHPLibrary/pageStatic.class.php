@@ -437,7 +437,7 @@ class PageStatic implements EntityTypeContent
    */
   public function getAllVersions(?string $localeName = null) : array
   {
-    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$this->CMSCore->isComponentEnabled('staticPages')) {
       return [];
     }
 
@@ -593,7 +593,7 @@ class PageStatic implements EntityTypeContent
    */
   public static function getAllLegalDocuments(SystemCore $CMSCore, string $localeName = 'en_US') : array
   {
-    if (!$CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$CMSCore->isComponentEnabled('staticPages')) {
       return [];
     }
 
@@ -854,7 +854,7 @@ class PageStatic implements EntityTypeContent
    */
   public static function existsByName(SystemCore $CMSCore, string $pageStaticName) : bool
   {
-    if (!$CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$CMSCore->isComponentEnabled('staticPages')) {
       return false;
     }
 
@@ -905,7 +905,7 @@ class PageStatic implements EntityTypeContent
    */
   public static function existsByID(SystemCore $CMSCore, int $pageStaticID) : bool
   {
-    if (!$CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$CMSCore->isComponentEnabled('staticPages')) {
       return false;
     }
 
@@ -953,7 +953,7 @@ class PageStatic implements EntityTypeContent
    */
   public function delete() : bool
   {
-    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$this->CMSCore->isComponentEnabled('staticPages')) {
       return false;
     }
 
@@ -1005,7 +1005,7 @@ class PageStatic implements EntityTypeContent
    */
   public static function create(SystemCore $CMSCore, string $name, int $authorID, array $texts, array $metadata = []) : PageStatic|null
   {
-    if (!$CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$CMSCore->isComponentEnabled('staticPages')) {
       return null;
     }
 
@@ -1096,10 +1096,10 @@ class PageStatic implements EntityTypeContent
    */
   public function update(array $data) : bool
   {
-    if (!$this->CMSCore->isComponentEnabled('staticPagesies')) {
+    if (!$this->CMSCore->isComponentEnabled('staticPages')) {
       return false;
     }
-    
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
