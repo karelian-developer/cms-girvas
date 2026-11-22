@@ -191,7 +191,7 @@
   overflow-x: auto;
 }
 
-.page__pagination:empty {
+.page__pagination:not(:has(*)) {
   display: none;
 }
 
