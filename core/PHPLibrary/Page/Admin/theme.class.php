@@ -238,7 +238,7 @@ class PageTheme implements InterfacePage
     $isExistsFileMetadata = false;
 
     if ($this->CMSCore->urlp->getPath(2) === 'repository') {
-      $themeRepositoryURL = 'https://repository.cms-girvas.ru/templates/' . $themeName;
+      $themeRepositoryURL = 'https://repository.cms-girvas.ru/themes/' . $themeName;
       $ch = curl_init($themeRepositoryURL);
       curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
       $CURLExucuteResult = json_decode(curl_exec($ch), true);
@@ -495,12 +495,12 @@ class PageTheme implements InterfacePage
           };
 
           $metadataValueTemplate = match ($enumMetadata) {
-            ThemeEnumMetadata::AUTHOR_SITE_LINK => '<li class="template__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="template__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
-            ThemeEnumMetadata::AUTHOR_SOCIAL_VK_LINK => '<li class="template__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="template__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
-            ThemeEnumMetadata::AUTHOR_SOCIAL_OK_LINK => '<li class="template__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="template__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
-            ThemeEnumMetadata::AUTHOR_SOCIAL_MAX_LINK => '<li class="template__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="template__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
-            ThemeEnumMetadata::AUTHOR_SOCIAL_TELEGRAM_LINK => '<li class="template__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="template__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
-            default => '<li class="template__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> {METADATA_VALUE}</li>',
+            ThemeEnumMetadata::AUTHOR_SITE_LINK => '<li class="theme__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="theme__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
+            ThemeEnumMetadata::AUTHOR_SOCIAL_VK_LINK => '<li class="theme__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="theme__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
+            ThemeEnumMetadata::AUTHOR_SOCIAL_OK_LINK => '<li class="theme__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="theme__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
+            ThemeEnumMetadata::AUTHOR_SOCIAL_MAX_LINK => '<li class="theme__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="theme__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
+            ThemeEnumMetadata::AUTHOR_SOCIAL_TELEGRAM_LINK => '<li class="theme__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> <a class="theme__metadata-link metadata-link" href="{METADATA_VALUE}" target="_blank">{METADATA_VALUE}</a></li>',
+            default => '<li class="theme__metadata-item metadata-item"><b>{METADATA_TITLE}:</b> {METADATA_VALUE}</li>',
           };
 
           $themeMetadataItemsTransformed[] = ThemeCollector::assembly($metadataValueTemplate, [
@@ -519,25 +519,25 @@ class PageTheme implements InterfacePage
       }
 
       if (count($themeMetadataItemsTransformed) > 0) {
-        $themeMetadataListTransformed = ThemeCollector::assembly('<ul class="template__metadata-list metadata-list list-reset">{METADATA_LIST}</ul>', [
+        $themeMetadataListTransformed = ThemeCollector::assembly('<ul class="theme__metadata-list metadata-list list-reset">{METADATA_LIST}</ul>', [
           'METADATA_LIST' => implode($themeMetadataItemsTransformed)
         ]);
       } else {
         $themeMetadataListTransformed = $localeData['PAGE_THEME_METADATA_BLOCK_METADATA_NOT_FOUND_TITLE'];
       }
 
-      $themeVariables['ADMIN_PANEL_PAGE_NAME'] = 'template';
+      $themeVariables['ADMIN_PANEL_PAGE_NAME'] = 'theme';
       $themeVariables['THEME_NAME'] = $themeName;
       $themeVariables['THEME_TITLE'] = $themeTitle;
       $themeVariables['THEME_DESCRIPTION'] = $themeDescription;
       $themeVariables['THEME_GALLERY_LIST'] = $themeGalleryList;
       $themeVariables['THEME_METADATA_LIST'] = $themeMetadataListTransformed;
       $themeVariables['THEME_DOWNLOADED_STATUS'] = $theme->existsFileMetadataJSON() ? 'downloaded' : 'not-downloaded';
-      $themeVariables['THEME_INSTALLED_STATUS'] = $theme->getName() === $this->CMSCore->configurator->getDatabaseEntryValue('base_template') ? 'installed' : 'not-installed';
+      $themeVariables['THEME_INSTALLED_STATUS'] = $theme->getName() === $this->CMSCore->configurator->getDatabaseEntryValue('base_theme') ? 'installed' : 'not-installed';
 
       $this->assembled = ThemeCollector::assemblyFileContent(
         $this->CMSCore->theme,
-        'templates/page/theme.tpl',
+        'themes/page/theme.tpl',
         $themeVariables
       );
     } else {

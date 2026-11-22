@@ -179,7 +179,7 @@ class PageThemes implements InterfacePage
     $themesListItemsTransformed = [];
 
     if ($this->CMSCore->urlp->getPath(2) === 'repository') {
-      $ch = curl_init('https://repository.cms-girvas.ru/templates');
+      $ch = curl_init('https://repository.cms-girvas.ru/themes');
       curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
       $CURLExecuteResult = json_decode(curl_exec($ch), true);
       curl_close($ch);
