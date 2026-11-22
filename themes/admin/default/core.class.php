@@ -294,6 +294,11 @@ final class Core implements ThemeInterfaceCore
       $subsections['pages'] = ['/pages',         'hasPermissionEditorPagesStaticEdit'];
     }
 
+    // Подразделы, зависящие от компонента статических страниц — добавляем только если он включён
+    if ($this->theme->CMSCore->isComponentEnabled('compositePages')) {
+      $subsections['compositePages'] = ['/compositePages',         'hasPermissionEditorCompositePagesEdit'];
+    }
+
     // Подразделы, зависящие от компонента записей — добавляем только если он включён
     if ($this->theme->CMSCore->isComponentEnabled('entries')) {
       $subsections['categories'] = ['/entriesCategories', 'hasPermissionEditorEntriesCategoriesEdit'];

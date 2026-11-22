@@ -79,6 +79,14 @@ class PageContentBlocks implements InterfacePage
       'isActive' => false,
       'permission' => 'hasPermissionEditorPagesStaticEdit',
     ],
+    'compositePages' => [
+      'name' => 'compositePages',
+      'iconName' => 'compositePages',
+      'link' => '/compositePages',
+      'permanent' => false,
+      'isActive' => false,
+      'permission' => 'hasPermissionEditorCompositePagesEdit',
+    ],
     'categories' => [
       'name' => 'categories',
       'iconName' => 'entriesCategories',
