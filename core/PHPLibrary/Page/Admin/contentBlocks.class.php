@@ -184,24 +184,39 @@ class PageContentBlocks implements InterfacePage
   }
 
   /**
-   * Отфильтровать подразделы по правам текущего пользователя
-   * 
+   * Отфильтровать подразделы по правам текущего пользователя и состоянию компонентов ядра
+   *
    * @param UserGroup $userGroup
-   * 
+   *
    * @return void
    */
   private function filterSubsections(UserGroup $userGroup) : void
   {
     foreach ($this->navigationSubsections as $index => $subsection) {
       $permission = $subsection['permission'] ?? null;
-
-      if ($permission === null) {
-        continue;
+      
+      if ($permission !== null) {
+        $allowed = method_exists($userGroup, $permission) && $userGroup->{$permission}();
+        if (!$allowed) {
+          unset($this->navigationSubsections[$index]);
+          continue;
+        }
       }
 
-      $allowed = method_exists($userGroup, $permission) && $userGroup->{$permission}();
+      $componentName = null;
+      switch ($subsection['name']) {
+        case 'entries':
+        case 'categories':
+        case 'comments':
+        case 'samples':
+          $componentName = 'entries';
+          break;
+        case 'pages':
+          $componentName = 'pagesStatic';
+          break;
+      }
 
-      if (!$allowed) {
+      if ($componentName !== null && !$this->CMSCore->isComponentEnabled($componentName)) {
         unset($this->navigationSubsections[$index]);
       }
     }

@@ -175,13 +175,13 @@ final class Core implements ThemeInterfaceCore
 
   /**
    * Инициализация главной навигации
-   * 
+   *
    * @return void
    */
   public function initMainNavigation() : void
   {
     if ($this->source === null) {
-        return;
+      return;
     }
 
     $elementCMSAPMainNavigation = $this->source->getElementById('SYSTEM_AP_MAIN_NAVIGATION');
@@ -189,18 +189,20 @@ final class Core implements ThemeInterfaceCore
       return;
     }
 
-    // Получаем пользователя и его группу
     $user = $this->theme->CMSCore->client->getUser(2);
     if ($user === null) {
       return;
     }
-    $user->initData(['metadata']);
 
+    $user->initData(['metadata']);
     $userGroup = $user->getGroup();
     if ($userGroup === null) {
       return;
     }
+
     $userGroup->initData(['permissions']);
+
+    $isEntriesEnabled = $this->theme->CMSCore->isComponentEnabled('entries');
 
     $listElement = $elementCMSAPMainNavigation->ownerDocument->createElement('ul');
     $listElement->setAttribute('class', 'navigation__list list list-reset');
@@ -213,16 +215,28 @@ final class Core implements ThemeInterfaceCore
         $navigationSectionPermission = $navigationSectionData['permission'] ?? null;
         $navigationSectionRole = $navigationSectionData['role'] ?? '';
 
-        // Проверка права доступа
-        $sectionAllowed = true;
+        if (!$isEntriesEnabled && in_array($navigationSectionName, ['content', 'feeds'])) {
+          continue;
+        }
 
+        $sectionAllowed = true;
         if ($navigationSectionPermission !== null) {
           $sectionAllowed = method_exists($userGroup, $navigationSectionPermission)
             && $userGroup->{$navigationSectionPermission}();
         }
-
         if (!$sectionAllowed) {
           continue;
+        }
+
+        // Логика перенаправления для раздела "Контент" при отключенных записях
+        if ($navigationSectionName === 'content' && !$isEntriesEnabled) {
+          $fallbackLink = $this->getFallbackContentLink($userGroup);
+          
+          if ($fallbackLink !== null) {
+            $navigationSectionLink = $fallbackLink;
+          } else {
+            continue;
+          }
         }
 
         $itemTitle = sprintf('{LANG:MAIN_NAVIGATION_%s_LABEL}', strtoupper($navigationSectionName));
@@ -233,7 +247,6 @@ final class Core implements ThemeInterfaceCore
         $labelElement = $elementCMSAPMainNavigation->ownerDocument->createElement('div', $itemTitle);
 
         $itemElement->setAttribute('class', 'list__item item item_' . $navigationSectionName);
-
         if ($navigationSectionRole !== '') {
           $itemElement->setAttribute('data-role', $navigationSectionRole);
         }
@@ -241,6 +254,7 @@ final class Core implements ThemeInterfaceCore
         $linkElement->setAttribute('class', 'item__link link');
         $linkElement->setAttribute('href', '/admin' . $navigationSectionLink);
         $linkElement->setAttribute('title', $itemTitle);
+
         $labelElement->setAttribute('class', 'item__label label');
 
         $iconPath = $this->getMainNavigationIconPath($navigationSectionIconName);
@@ -258,9 +272,33 @@ final class Core implements ThemeInterfaceCore
         $itemElement->appendChild($linkElement);
         $listElement->appendChild($itemElement);
       }
-
       $elementCMSAPMainNavigation->appendChild($listElement);
     }
+  }
+
+  /**
+   * Получить ссылку на первый доступный подраздел контента
+   *
+   * @param UserGroup $userGroup
+   * @return ?string
+   */
+  private function getFallbackContentLink(UserGroup $userGroup) : ?string
+  {
+    // Приоритет подразделов контента при отключенных записях
+    $subsections = [
+      'pages' => ['/pages', 'hasPermissionEditorPagesStaticEdit'],
+      'forms' => ['/forms', 'hasPermissionAdminFormsManagement'],
+      'blocks' => ['/contentBlocks', 'hasPermissionEditorContentBlocksEdit'],
+      'samples' => ['/entriesSamples', 'hasPermissionEditorEntriesEdit'],
+    ];
+
+    foreach ($subsections as $name => [$link, $permission]) {
+      if (method_exists($userGroup, $permission) && $userGroup->{$permission}()) {
+        return '/content' . $link;
+      }
+    }
+
+    return null;
   }
   
   /**
