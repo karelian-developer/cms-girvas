@@ -11,9 +11,9 @@ export class BodyBackground {
     
     // Цвета для темного фона
     this.colors = {
-      primary: 'rgba(40, 40, 50, 0.25)',
-      secondary: 'rgba(100, 100, 120, 0.3)',
-      grid: 'rgba(180, 180, 190, 0.4)'
+      primary: 'rgba(120, 120, 125, 0.10)',
+      secondary: 'rgba(150, 150, 155, 0.08)',
+      grid: 'rgba(140, 140, 145, 0.18)'
     };
     
     // Параметры сетки
@@ -221,13 +221,12 @@ export class BodyBackground {
     const gridSize = this.gridSize;
     const width = this.width;
     const height = this.height;
-    
+
     ctx.save();
-    
-    ctx.globalAlpha = 0.03;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-    ctx.lineWidth = 0.5;
-    
+
+    ctx.strokeStyle = this.colors.grid;
+    ctx.lineWidth = 1;
+
     const startX = -gridSize + (offsetX % gridSize);
     for (let x = startX; x < width + gridSize; x += gridSize) {
       ctx.beginPath();
@@ -235,7 +234,7 @@ export class BodyBackground {
       ctx.lineTo(x, height);
       ctx.stroke();
     }
-    
+
     const startY = -gridSize + (offsetY % gridSize);
     for (let y = startY; y < height + gridSize; y += gridSize) {
       ctx.beginPath();
@@ -243,7 +242,7 @@ export class BodyBackground {
       ctx.lineTo(width, y);
       ctx.stroke();
     }
-    
+
     ctx.restore();
   }
   
