@@ -154,22 +154,47 @@ export class BodyBackground {
     ];
 
     const elementsCount = Math.min(rectsData.length, maxElements);
-
-    // Увеличиваем масштаб
     const scale = this.isMobile ? 0.9 : 1.4;
 
-    for (let i = 0; i < elementsCount; i++) {
-      const data = rectsData[i % rectsData.length];
+    // Крупные — первыми, чтобы они разошлись по разным частям экрана
+    const items = rectsData
+      .slice(0, elementsCount)
+      .sort((a, b) => (b.w * b.h) - (a.w * a.h));
 
+    // Виртуальная сетка ячеек: одна фигура — одна ячейка
+    const cols = Math.max(1, Math.round(Math.sqrt((elementsCount * this.width) / this.height)));
+    const rows = Math.ceil(elementsCount / cols);
+    const cellW = this.width / cols;
+    const cellH = this.height / rows;
+
+    // Перемешиваем ячейки
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) cells.push({ c, r });
+    }
+    for (let i = cells.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+
+    items.forEach((data, idx) => {
       const sizeMultiplier = this.isMobile
         ? (0.7 + Math.random() * 0.5)
         : (0.8 + Math.random() * 0.8);
       const width = data.w * scale * sizeMultiplier;
       const height = data.h * scale * sizeMultiplier;
 
-      const padding = Math.max(width, height) * 0.5 + 20;
-      const x = padding + Math.random() * (this.width - padding * 2);
-      const y = padding + Math.random() * (this.height - padding * 2);
+      const cell = cells[idx % cells.length];
+
+      // Джиттер: крупные фигуры гуляют меньше, мелкие — сильнее,
+      // чтобы маленькие заполняли зазоры между большими
+      const bigFactor = Math.min(width, height) / (Math.max(cellW, cellH) || 1);
+      const jitterX = (Math.random() - 0.5) * cellW * Math.max(0.2, 0.9 - bigFactor);
+      const jitterY = (Math.random() - 0.5) * cellH * Math.max(0.2, 0.9 - bigFactor);
+
+      // Центр ячейки + джиттер, без « padding-тиски » по центру
+      let x = (cell.c + 0.5) * cellW + jitterX;
+      let y = (cell.r + 0.5) * cellH + jitterY;
 
       const speed = this.isMobile
         ? (0.02 + Math.random() * 0.04)
@@ -180,17 +205,16 @@ export class BodyBackground {
         x, y, width, height,
         rotation: data.angle * Math.PI / 180 + (Math.random() - 0.5) * 0.1,
         color: this.colors[data.color],
-        delay: i * 0.3,
+        delay: idx * 0.3,
         dx: Math.cos(angle) * speed,
         dy: Math.sin(angle) * speed,
         speed,
         originX: x,
         originY: y,
-        // чуть больше амплитуда для крупных фигур
         amplitude: 8 + Math.random() * 20,
         phase: Math.random() * Math.PI * 2
       });
-    }
+    });
   }
   
   drawGrid(ctx, offsetX, offsetY) {
@@ -232,73 +256,74 @@ export class BodyBackground {
   
   animate() {
     if (!this.isActive) return;
-    
+
     const ctx = this.ctx;
     const time = Date.now();
-    
-    // Очищаем канвас с прозрачностью (эффект плавного затухания)
+
+    // Очищаем канвас (эффект плавного затухания)
     ctx.clearRect(0, 0, this.width, this.height);
-    
+
     // Медленное движение сетки
     const avgSpeed = 0.05;
     this.gridOffsetX += Math.cos(135 * Math.PI / 180) * avgSpeed;
     this.gridOffsetY += Math.sin(135 * Math.PI / 180) * avgSpeed;
-    
+
     this.drawGrid(ctx, this.gridOffsetX, this.gridOffsetY);
-    
+
     this.elements.forEach((el) => {
       // Очень медленное движение
       el.x += el.dx;
       el.y += el.dy;
-      
+
       // Плавное покачивание вокруг центра
       const wobbleX = Math.sin(time / 5000 + el.phase) * el.amplitude * 0.3;
       const wobbleY = Math.cos(time / 6000 + el.phase * 0.7) * el.amplitude * 0.3;
-      
+
       const currentX = el.x + wobbleX;
       const currentY = el.y + wobbleY;
-      
-      // Отскок от границ с сохранением направления
+
+      // Отскок от границ: центр фигуры может дойти до края,
+      // то есть до половины размера фигура уходит за экран
       const halfWidth = el.width / 2;
       const halfHeight = el.height / 2;
-      
-      if (currentX > this.width - halfWidth - 10) {
-        el.x = this.width - halfWidth - 10;
+
+      if (currentX > this.width - halfWidth * 0.5) {
+        el.x = this.width - halfWidth * 0.5;
         el.dx *= -1;
-      } else if (currentX < halfWidth + 10) {
-        el.x = halfWidth + 10;
+      } else if (currentX < halfWidth * 0.5) {
+        el.x = halfWidth * 0.5;
         el.dx *= -1;
       }
-      
-      if (currentY > this.height - halfHeight - 10) {
-        el.y = this.height - halfHeight - 10;
+
+      if (currentY > this.height - halfHeight * 0.5) {
+        el.y = this.height - halfHeight * 0.5;
         el.dy *= -1;
-      } else if (currentY < halfHeight + 10) {
-        el.y = halfHeight + 10;
+      } else if (currentY < halfHeight * 0.5) {
+        el.y = halfHeight * 0.5;
         el.dy *= -1;
       }
-      
+
       // Очень медленное изменение прозрачности
       const opacityBase = 0.3;
       const opacityRange = 0.4;
       const opacity = opacityBase + opacityRange * (0.5 + 0.5 * Math.sin(time / 8000 + el.delay * 2));
-      
+
       ctx.save();
       ctx.globalAlpha = opacity;
       ctx.translate(currentX, currentY);
       ctx.rotate(el.rotation);
-      
+
       ctx.fillStyle = el.color;
-      ctx.fillRect(-el.width/2, -el.height/2, el.width, el.height);
-      
+      ctx.fillRect(-halfWidth, -halfHeight, el.width, el.height);
+
       // Тонкая рамка для стиля
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.02)';
       ctx.lineWidth = 0.5;
-      ctx.strokeRect(-el.width/2, -el.height/2, el.width, el.height);
-      
+      ctx.strokeRect(-halfWidth, -halfHeight, el.width, el.height);
+
       ctx.restore();
     });
-    
+
     this.animationId = requestAnimationFrame(() => this.animate());
   }
   
