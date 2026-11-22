@@ -35,7 +35,7 @@ use \core\PHPLibrary\Theme\Locale as ThemeLocale;
 use \core\PHPLibrary\NadvoParse as NadvoParse;
 use \DOMDocument as DOMDocument;
 
-final class Template implements ThemeInterface
+final class Theme implements ThemeInterface
 {
   public ThemeLocale $locale;
   public ThemeInterfaceCore $core;
