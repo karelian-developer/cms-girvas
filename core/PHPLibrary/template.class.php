@@ -884,7 +884,7 @@ final class Template implements ThemeInterface
           $themeVariablesArray['FORM_' . $themeFormNameVariable] = $form->assembly();
         }
 
-        if (!$CMSCore->isComponentEnabled('entries')) {
+        if ($this->CMSCore->isComponentEnabled('entries')) {
           $entriesSamples = new EntriesSamples($this->CMSCore);
           $entriesSamplesArray = $entriesSamples->getAll();
 

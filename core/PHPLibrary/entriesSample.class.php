@@ -350,7 +350,7 @@ class EntriesSample implements EntityTypeContent
     bool $onlyTranslated = true
   ) : array
   {
-    if (!$CMSCore->isComponentEnabled('entries')) {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
       return [];
     }
 
@@ -404,7 +404,7 @@ class EntriesSample implements EntityTypeContent
    */
   public function getEntriesCount(string $localeName = 'en_US', bool $onlyTranslated = true) : int
   {
-    if (!$CMSCore->isComponentEnabled('entries')) {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
       return 0;
     }
 
@@ -704,7 +704,7 @@ class EntriesSample implements EntityTypeContent
    */
   public function update(array $data) : bool
   {
-    if (!$CMSCore->isComponentEnabled('entries')) {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
       return null;
     }
 
@@ -789,7 +789,7 @@ class EntriesSample implements EntityTypeContent
    */
   public function delete() : bool
   {
-    if (!$CMSCore->isComponentEnabled('entries')) {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
       return null;
     }
 

@@ -86,7 +86,7 @@ final class EntriesSamples
     bool $onlyTranslated = false
   ) : array
   {
-    if (!$CMSCore->isComponentEnabled('entries')) {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
       return [];
     }
 
@@ -181,7 +181,7 @@ final class EntriesSamples
     bool $onlyTranslated = false
   ) : int
   {
-    if (!$CMSCore->isComponentEnabled('entries')) {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
       return 0;
     }
 
