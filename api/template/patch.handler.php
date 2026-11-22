@@ -23,7 +23,7 @@ if ($CMSCore->client->isLogged(2)) {
   $clientUserGroup = $clientUser->getGroup();
   $clientUserGroup->initData(['permissions']);
 
-  if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_TEMPLATES_MANAGEMENT)) {
+  if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT)) {
     $themeName = $_PATCH['template_name'];
     $themeCategory = $_PATCH['template_category'];
     $theme = new Theme($CMSCore, $themeName, $themeCategory);

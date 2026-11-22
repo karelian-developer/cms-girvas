@@ -82,7 +82,7 @@
         </div>
         <div class="cell grid-table__cell grid-table__cell_data">
           <div class="form__checkbox-container checkbox-container">
-            <input class="checkbox-container__input form__input form__input_checkbox" id="I1474308974" name="user_group_permissions[]" type="checkbox" value="admin_templates_management" {USERS_GROUP_PERMISSION_ADMIN_TEMPLATES_MANAGEMENT_VALUE}>
+            <input class="checkbox-container__input form__input form__input_checkbox" id="I1474308974" name="user_group_permissions[]" type="checkbox" value="admin_themes_management" {USERS_GROUP_PERMISSION_ADMIN_THEMES_MANAGEMENT_VALUE}>
             <label class="checkbox-container__label form__label" for="I1474308974"></label>
           </div>
         </div>

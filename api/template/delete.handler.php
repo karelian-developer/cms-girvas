@@ -21,7 +21,7 @@ if ($CMSCore->client->isLogged(2)) {
   $clientUserGroup = $clientUser->getGroup();
   $clientUserGroup->initData(['permissions']);
 
-  if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_TEMPLATES_MANAGEMENT)) {
+  if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT)) {
     $themeName = $_DELETE['template_name'];
     $themeCategory = $_DELETE['template_category'];
     $theme = new Template($CMSCore, $themeName, $themeCategory);

@@ -39,7 +39,7 @@ class UserGroup
   public const PERMISSION_ADMIN_USERS_MANAGEMENT              = 1 << 1;
   public const PERMISSION_ADMIN_USERS_GROUPS_MANAGEMENT       = 1 << 2;
   public const PERMISSION_ADMIN_MODULES_MANAGEMENT            = 1 << 3;
-  public const PERMISSION_ADMIN_TEMPLATES_MANAGEMENT          = 1 << 4;
+  public const PERMISSION_ADMIN_THEMES_MANAGEMENT          = 1 << 4;
   public const PERMISSION_ADMIN_SETTINGS_MANAGEMENT           = 1 << 5;
   public const PERMISSION_ADMIN_VIEWING_LOGS                  = 1 << 6;
   public const PERMISSION_ADMIN_FEEDS_MANAGEMENT              = 1 << 17;
@@ -427,7 +427,7 @@ class UserGroup
    */
   public function hasPermissionAdminThemesManagement() : bool
   {
-    return $this->permissionCheck(self::PERMISSION_ADMIN_TEMPLATES_MANAGEMENT);
+    return $this->permissionCheck(self::PERMISSION_ADMIN_THEMES_MANAGEMENT);
   }
 
   /**

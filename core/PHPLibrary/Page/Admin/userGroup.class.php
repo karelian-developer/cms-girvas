@@ -176,9 +176,9 @@ class PageUserGroup implements InterfacePage
       'USERS_GROUP_PERMISSION_ADMIN_MODULES_MANAGEMENT_VALUE' => $usersGroup === null
         ? ''
         : (($usersGroup->permissionCheck(UserGroup::PERMISSION_ADMIN_MODULES_MANAGEMENT)) ? 'checked' : ''),
-      'USERS_GROUP_PERMISSION_ADMIN_TEMPLATES_MANAGEMENT_VALUE' => $usersGroup === null
+      'USERS_GROUP_PERMISSION_ADMIN_THEMES_MANAGEMENT_VALUE' => $usersGroup === null
         ? ''
-        : (($usersGroup->permissionCheck(UserGroup::PERMISSION_ADMIN_TEMPLATES_MANAGEMENT)) ? 'checked' : ''),
+        : (($usersGroup->permissionCheck(UserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT)) ? 'checked' : ''),
       'USERS_GROUP_PERMISSION_ADMIN_FEEDS_MANAGEMENT_VALUE' => $usersGroup === null
         ? ''
         : (($usersGroup->permissionCheck(UserGroup::PERMISSION_ADMIN_FEEDS_MANAGEMENT)) ? 'checked' : ''),

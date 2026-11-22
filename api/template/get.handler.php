@@ -86,7 +86,7 @@ if ($CMSCore->urlp->getPath(2) === 'properties') {
     $clientUserGroup = $clientUser->getGroup();
     $clientUserGroup->initData(['permissions']);
 
-    if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_TEMPLATES_MANAGEMENT)) {
+    if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT)) {
       $themeName = $CMSCore->urlp->getParam('templateName');
       $themeCategory = $CMSCore->urlp->getParam('templateCategory') ?? 'base';
       $themeLocale = $CMSCore->urlp->getParam('locale') ?? $CMSCore->locale->getName();
