@@ -123,6 +123,11 @@ class Pagination
       }
     }
 
+    if ($ulElement->childNodes->length === 0) {
+      $this->assembled = '';
+      return;
+    }
+
     $DOMDocument->appendChild($ulElement);
 
     $this->assembled = $DOMDocument->saveHTML();
