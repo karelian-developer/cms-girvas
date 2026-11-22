@@ -285,10 +285,14 @@ final class Core implements ThemeInterfaceCore
   private function getFallbackContentLink(UserGroup $userGroup) : ?string
   {
     $subsections = [
-      'pages'  => ['/pages',         'hasPermissionEditorPagesStaticEdit'],
       'forms'  => ['/forms',         'hasPermissionAdminFormsManagement'],
       'blocks' => ['/contentBlocks', 'hasPermissionEditorContentBlocksEdit'],
     ];
+
+    // Подразделы, зависящие от компонента статических страниц — добавляем только если он включён
+    if ($this->theme->CMSCore->isComponentEnabled('pagesStatic')) {
+      $subsections['pages'] = ['/pages',         'hasPermissionEditorPagesStaticEdit'];
+    }
 
     // Подразделы, зависящие от компонента записей — добавляем только если он включён
     if ($this->theme->CMSCore->isComponentEnabled('entries')) {
@@ -298,7 +302,7 @@ final class Core implements ThemeInterfaceCore
 
     foreach ($subsections as $name => [$link, $permission]) {
       if (method_exists($userGroup, $permission) && $userGroup->{$permission}()) {
-        return '/content' . $link;
+        return $link;
       }
     }
 
