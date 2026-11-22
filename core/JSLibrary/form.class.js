@@ -64,15 +64,26 @@ export class Form {
           passwordProgressLevelContainerElement.append(passwordProgressLevelElement);
 
           passwordProgressLevelContainerElement.style.height = '5px';
-          passwordProgressLevelContainerElement.style.width = '100%';
           passwordProgressLevelContainerElement.style.position = 'absolute';
           passwordProgressLevelContainerElement.style.top = element.offsetHeight + 'px';
+          passwordProgressLevelContainerElement.style.left = element.offsetLeft + 'px';
 
           passwordProgressLevelElement.style.height = '100%';
           passwordProgressLevelElement.style.width = '25%';
           passwordProgressLevelElement.style.backgroundColor = 'red';
-          
+
           element.after(passwordProgressLevelContainerElement);
+
+          const syncBarContainer = () => {
+            passwordProgressLevelContainerElement.style.width = element.offsetWidth + 'px';
+            passwordProgressLevelContainerElement.style.left = element.offsetLeft + 'px';
+            passwordProgressLevelContainerElement.style.top = element.offsetTop + element.offsetHeight + 'px';
+          };
+          
+          syncBarContainer();
+
+          const barResizeObserver = new ResizeObserver(syncBarContainer);
+          barResizeObserver.observe(element);
 
           element.addEventListener('input', (event) => {
             let passwordPoints = 0;
