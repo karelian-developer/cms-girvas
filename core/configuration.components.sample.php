@@ -29,10 +29,8 @@
  */
 $configuration = [
   'entries'        => true,  // Записи
-  'entryComments'  => true,  // Комментарии к записям (зависит от entries)
   'staticPages'    => true,  // Статические страницы
-  'feeds'          => true,  // Фиды (зависит от entries)
-  'search'         => true,  // Поиск по записям (зависит от entries)
+  'feeds'          => true,  // Фиды
   'users'          => true,  // Пользователи
   'media'          => true,  // Медиафайлы
   'analytics'      => true,  // Аналитика
