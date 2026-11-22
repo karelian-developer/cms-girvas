@@ -309,6 +309,10 @@ final class Configurator implements ConfiguratorInterface
    */
   public function getSectionEntriesStatus(bool $isBoolean = false) : string|bool
   {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
+      return $isBoolean ? false : 'off';
+    }
+
     if ($isBoolean) {
       if ($this->existsDatabaseEntryValue('base_section_entries_status')) {
         return $this->getDatabaseEntryValue('base_section_entries_status') === 'on' ? true : false;

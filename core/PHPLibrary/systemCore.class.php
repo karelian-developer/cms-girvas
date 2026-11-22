@@ -62,7 +62,7 @@ final class SystemCore implements CoreInterface
   public const CMS_CORE_TS_LIBRARY_PATH = 'core/TSLibrary';
   public const CMS_MODULES_PATH = 'modules';
   public const CMS_TITLE = 'CMS «GIRVAS»';
-  public const CMS_VERSION = '0.4.1';
+  public const CMS_VERSION = '0.4.2';
   public const CMS_STAGE_DEVELOPING = 'segezha';
   public const CMS_DEVELOPER_TITLE = 'Карельский разработчик';
   public const CMS_DEVELOPER_SITE_LINK = 'https://xn----7sbbafuqffehcie7cvgcl5a9h7d.xn--p1ai';
@@ -123,6 +123,23 @@ final class SystemCore implements CoreInterface
   public bool $isCLI = false;
 
   public array $metaOpenGraphAllowed = [];
+
+  /** @var CMSConfiguratorInterface Конфигуратор компонентов системы */
+  public ?CMSConfiguratorInterface $componentsConfigurator = null;
+
+  /** @var array<string,array<int,string>> Зависимости компонентов */
+  private array $componentsDependencies = [
+    'entryComments' => ['entries'],
+    'feeds'         => ['entries'],
+    'search'        => ['entries'],
+  ];
+
+  /** @var array<string,array<int,string>> Маршруты компонентов (первый сегмент пути) */
+  private array $componentsRoutes = [
+    'entries'       => ['entry', 'entries', 'category', 'categories', 'archive', 'search'],
+    'entryComments' => ['comments'],
+    'feeds'         => ['feed'],
+  ];
   
   /**
    * __construct
@@ -321,6 +338,17 @@ final class SystemCore implements CoreInterface
     $pageDirLastIndex = count($this->pageDirArray) - 1;
     $pageDirFirstElement = $this->pageDirArray[0];
 
+    /** @var string|null Наименование компонента, обслуживающего маршрут */
+    $routeComponentName = $this->getComponentByRoute((string) $pageDirFirstElement);
+
+    if ($routeComponentName !== null && !$this->isComponentEnabled($routeComponentName)) {
+      $class = '\\core\\PHPLibrary\\Page\\PageError';
+      $this->page = new $class($this, new Page($this), 404);
+      $this->pageDirArray = ['error' => &$this->page];
+
+      return false;
+    }
+
     $this->pageDirArray[$pageDirLastIndex] = explode('?', $this->pageDirArray[$pageDirLastIndex]);
     $this->pageDirArray[$pageDirLastIndex] = $this->pageDirArray[$pageDirLastIndex][0];
     
@@ -435,6 +463,20 @@ final class SystemCore implements CoreInterface
     /** @var CMSConfigurator Объект конфигуратора системного ядра */
     $this->configurator = new CMSConfigurator($this);
     $CMSConfigurator = $this->configurator;
+
+    /** @var CMSConfigurator Конфигуратор коллекции «components» */
+    $this->componentsConfigurator = new CMSConfigurator($this, 'components');
+
+    if ($this->isLocationHandlerActive() || $this->isLocationFeedActive()) {
+      /** @var string|null Наименование компонента, обслуживающего маршрут */
+      $routeComponentName = $this->getComponentByRoute((string) $CMSURLP->getPath(0) === 'handler'
+        ? (string) $CMSURLP->getPath(1)
+        : (string) $CMSURLP->getPath(0));
+
+      if ($routeComponentName !== null && !$this->isComponentEnabled($routeComponentName)) {
+        self::abnormalTerminationOfWork(0, 404, true);
+      }
+    }
 
     if (!isset($_COOKIE['_grv_csrf']) && PHP_SAPI !== 'cli') {
       $CSRFToken = self::generateCSRFToken();
@@ -1444,5 +1486,64 @@ final class SystemCore implements CoreInterface
   public function addDeferredScript(array $data) : void
   {
     $this->deferredScripts[] = $data;
+  }
+
+  /**
+   * Проверить активность компонента системы
+   *
+   * @param string $name Наименование компонента
+   *
+   * @return bool
+   */
+  public function isComponentEnabled(string $name) : bool
+  {
+    $CMSComponentsConfigurator = $this->componentsConfigurator;
+
+    // Файл конфигурации отсутствует — режим обратной совместимости
+    if ($CMSComponentsConfigurator === null || !$this->componentsConfigurationExists()) {
+      return true;
+    }
+
+    // Явное значение true; отсутствующий или некорректный ключ — «отключён»
+    if ($CMSComponentsConfigurator->get($name) !== true) {
+      return false;
+    }
+
+    // Компонент не может быть активен при отключённой зависимости
+    foreach ($this->componentsDependencies[$name] ?? [] as $dependencyName) {
+      if (!$this->isComponentEnabled($dependencyName)) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Проверить наличие файла конфигурации компонентов
+   *
+   * @return bool
+   */
+  private function componentsConfigurationExists() : bool
+  {
+    return file_exists(CMS_ROOT_DIRECTORY . '/core/configuration.components.php');
+  }
+
+  /**
+   * Получить наименование компонента по первому сегменту пути
+   *
+   * @param string $pathElement
+   *
+   * @return string|null
+   */
+  public function getComponentByRoute(string $pathElement) : ?string
+  {
+    foreach ($this->componentsRoutes as $componentName => $pathElements) {
+      if (in_array($pathElement, $pathElements, true)) {
+        return $componentName;
+      }
+    }
+
+    return null;
   }
 }

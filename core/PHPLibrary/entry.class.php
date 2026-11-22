@@ -782,6 +782,10 @@ class Entry implements EntityTypeContent
    */
   public static function getByName(CMSCore $CMSCore, string $name) : ?Entry
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -827,6 +831,10 @@ class Entry implements EntityTypeContent
    */
   public static function existsByName(CMSCore $CMSCore, string $name) : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -892,6 +900,10 @@ class Entry implements EntityTypeContent
    */
   public static function existsByID(CMSCore $CMSCore, int $id) : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -933,6 +945,10 @@ class Entry implements EntityTypeContent
    */
   public function delete() : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+    
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
     
@@ -979,6 +995,10 @@ class Entry implements EntityTypeContent
    */
   public static function create(CMSCore $CMSCore, string $name, int $authorID, int $categoryID, array $texts, array $metadata = []) : ?Entry
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
@@ -1074,6 +1094,10 @@ class Entry implements EntityTypeContent
    */
   public function update(array $data) : bool
   {
+    if (!$CMSCore->isComponentEnabled('entries')) {
+      return null;
+    }
+
     $CMSConfigurator = $this->CMSCore->configurator;
     $CMSConfigDatabase = $CMSConfigurator->get('database');
 
