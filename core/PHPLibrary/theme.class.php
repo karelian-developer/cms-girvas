@@ -140,7 +140,7 @@ final class Template implements ThemeInterface
     }
 
     // Если ядро не было найдено - завершаем работу с ошибкой
-    die('Template core "' . $coreClass . '" is not exists!');
+    die('Theme core "' . $coreClass . '" is not exists!');
   }
   
   /**
@@ -1401,7 +1401,7 @@ final class Template implements ThemeInterface
       return ThemeCollector::assembly($document->saveHTML(), []);
     }
 
-    return 'Template core don\'t have a assembled templates files.';
+    return 'Theme core don\'t have a assembled templates files.';
   }
   
   /**

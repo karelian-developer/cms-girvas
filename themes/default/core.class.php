@@ -18,7 +18,7 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace templates\default;
+namespace themes\default;
 
 use \core\PHPLibrary\SystemCore\Locale as CMSLocale;
 use \core\PHPLibrary\Template as Theme;

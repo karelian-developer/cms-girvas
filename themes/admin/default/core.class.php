@@ -18,7 +18,7 @@
  * @support     support@karelian-developer.ru
  */
 
-namespace templates\admin\default;
+namespace themes\admin\default;
 
 use \core\PHPLibrary\Database\QueryBuilder as DatabaseQueryBuilder;
 use \core\PHPLibrary\Template as Theme;
