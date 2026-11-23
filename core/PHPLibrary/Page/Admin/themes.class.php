@@ -195,7 +195,7 @@ class PageThemes implements InterfacePage
           );
 
           foreach ($CURLExecuteResult['outputData'] as $name => $data) {
-            $theme = new Template($this->CMSCore, $name);
+            $theme = new Theme($this->CMSCore, $name);
             $themeInstalledStatus = $theme->existsFileMetadataJSON() ? 'installed' : 'not-installed';
 
             $metadataTitle = isset($data['metadata']['title']) ? $data['metadata']['title'] : 'Anonymous Template';
@@ -227,7 +227,7 @@ class PageThemes implements InterfacePage
 
       $uploadedThemesNames = array_values(array_filter(
         $uploadedThemesNames,
-        fn (string $name) : bool => (new Template($this->CMSCore, $name))->existsFileMetadataJSON()
+        fn (string $name) : bool => (new Theme($this->CMSCore, $name))->existsFileMetadataJSON()
       ));
 
       $themesCount = count($uploadedThemesNames);
@@ -239,7 +239,7 @@ class PageThemes implements InterfacePage
       );
 
       foreach ($uploadedThemesNames as $name) {
-        $theme = new Template($this->CMSCore, $name);
+        $theme = new Theme($this->CMSCore, $name);
         $themesListItemsTransformed[] = ThemeCollector::assemblyFileContent(
           $this->CMSCore->theme,
           'templates/page/themes/listItem.tpl',
