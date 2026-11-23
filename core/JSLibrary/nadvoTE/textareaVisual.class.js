@@ -33,7 +33,7 @@ export class TextareaVisual {
     iFrameElement.classList.add('textarea-visual__iframe');
     iFrameElement.classList.add('iframe');
 
-    this.editor.fetchJSON('/handler/template?categoryName=base', {method: 'GET'}).then((data) => {
+    this.editor.fetchJSON('/handler/theme?categoryName=base', {method: 'GET'}).then((data) => {
       let templateName = data.outputData.template.name;
       let templateCategoryName = data.outputData.template.categoryName;
       let templateURL = `/themes/${templateCategoryName}/${templateName}`;
