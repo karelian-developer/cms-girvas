@@ -13,7 +13,7 @@ if (!defined('IS_NOT_HACKED')) {
   die('An attempted hacker attack has been detected.');
 }
 
-use \core\PHPLibrary\Theme as Template;
+use \core\PHPLibrary\Theme as Theme;
 
 if ($CMSCore->client->isLogged(2)) {
   $clientUser = $CMSCore->client->getUser(2);
@@ -24,7 +24,7 @@ if ($CMSCore->client->isLogged(2)) {
   if ($clientUserGroup->permissionCheck($clientUserGroup::PERMISSION_ADMIN_THEMES_MANAGEMENT)) {
     $themeName = $_DELETE['theme_name'];
     $themeCategory = $_DELETE['theme_category'];
-    $theme = new Template($CMSCore, $themeName, $themeCategory);
+    $theme = new Theme($CMSCore, $themeName, $themeCategory);
     $themePath = $theme->getPath();
 
     if ($theme->existsCoreFile()) {
