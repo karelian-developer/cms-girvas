@@ -21,7 +21,7 @@
 namespace core\PHPLibrary\Page\Admin\Settings;
 
 use \core\PHPLibrary\SystemCore as CMSCore;
-use \core\PHPLibrary\Theme as Template;
+use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 
 class SettingsPages implements SettingsPageInterface

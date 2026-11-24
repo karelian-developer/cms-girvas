@@ -24,7 +24,7 @@ use \core\PHPLibrary\SystemCore as CMSCore;
 use \core\PHPLibrary\SystemCore\Report as CMSReport;
 use \core\PHPLibrary\SystemCore\Reports as CMSReports;
 use \core\PHPLibrary\CoreInterface as CoreInterface;
-use \core\PHPLibrary\Theme as Template;
+use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\User as User;
 use \core\PHPLibrary\Entry as Entry;

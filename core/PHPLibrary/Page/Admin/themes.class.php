@@ -23,7 +23,7 @@ namespace core\PHPLibrary\Page\Admin;
 use \core\PHPLibrary\InterfacePage as InterfacePage;
 use \core\PHPLibrary\SystemCore as SystemCore;
 use \core\PHPLibrary\NadvoParse as NadvoParse;
-use \core\PHPLibrary\Theme as Template;
+use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\Theme\Collector as ThemeCollector;
 use \core\PHPLibrary\Page as Page;
 use \core\PHPLibrary\TraitPage as TraitPage;
@@ -269,7 +269,7 @@ class PageThemes implements InterfacePage
       && $this->CMSCore->urlp->getPath(3) !== null
     ) {
       $name = $this->CMSCore->urlp->getPath(3);
-      $themePage = new PageTemplate($this->CMSCore, $this->page);
+      $themePage = new PageTheme($this->CMSCore, $this->page);
       
       $themePage->assembly();
       $this->assembled = $themePage->assembled;
