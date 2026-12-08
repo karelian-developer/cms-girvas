@@ -221,6 +221,9 @@ class PageUserGroup implements InterfacePage
       'USERS_GROUP_PERMISSION_EDITOR_CONTENT_BLOCKS_EDIT_VALUE' => $usersGroup === null
         ? ''
         : (($usersGroup->permissionCheck(UserGroup::PERMISSION_EDITOR_CONTENT_BLOCKS_EDIT)) ? 'checked' : ''),
+      'USERS_GROUP_PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT_VALUE' => $usersGroup === null
+        ? ''
+        : (($usersGroup->permissionCheck(UserGroup::PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT)) ? 'checked' : ''),
       'USERS_GROUP_PERMISSION_BASE_ENTRY_COMMENT_CREATE_VALUE' => $usersGroup === null
         ? ''
         : (($usersGroup->permissionCheck(UserGroup::PERMISSION_BASE_ENTRY_COMMENT_CREATE)) ? 'checked' : ''),

@@ -45,6 +45,7 @@ class UserGroup
   public const PERMISSION_ADMIN_FEEDS_MANAGEMENT              = 1 << 17;
   public const PERMISSION_ADMIN_FORMS_MANAGEMENT              = 1 << 19;
   public const PERMISSION_ADMIN_CONTENT_BLOCKS_MANAGEMENT     = 1 << 20;
+  public const PERMISSION_ADMIN_COMPOSITE_PAGES_MANAGEMENT    = 1 << 25;
   public const PERMISSION_ADMIN_SUPERUSER                     = 1 << 18;
   public const PERMISSION_ADMIN_USERS_CONSENTS_MANAGEMENT     = 1 << 22;
   public const PERMISSION_ADMIN_USERS_DATA_EXPORT             = 1 << 23;
@@ -58,7 +59,7 @@ class UserGroup
   public const PERMISSION_EDITOR_ENTRIES_CATEGORIES_EDIT      = 1 << 12;
   public const PERMISSION_EDITOR_PAGES_STATIC_EDIT            = 1 << 13;
   public const PERMISSION_EDITOR_CONTENT_BLOCKS_EDIT          = 1 << 21;
-  public const PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT         = 1 << 22;
+  public const PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT         = 1 << 24;
 
   public const PERMISSION_BASE_ENTRY_COMMENT_CREATE           = 1 << 14;
   public const PERMISSION_BASE_ENTRY_COMMENT_CHANGE           = 1 << 15;

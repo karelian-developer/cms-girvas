@@ -286,6 +286,18 @@
             <label class="checkbox-container__label form__label" for="I1474308984"></label>
           </div>
         </div>
+        <!-- Поле: Редактирование сборных страниц -->
+        <div class="cell grid-table__cell grid-table__cell_text">
+          <div class="cell__title">
+            {LANG:PAGE_USERS_GROUP_PERSMISSION_COMPOSITE_PAGES_EDITING_TITLE}
+          </div>
+        </div>
+        <div class="cell grid-table__cell grid-table__cell_data">
+          <div class="form__checkbox-container checkbox-container">
+            <input class="checkbox-container__input form__input form__input_checkbox" id="I1474308989" name="user_group_permissions[]" type="checkbox" value="editor_composite_pages_edit" {USERS_GROUP_PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT_VALUE}>
+            <label class="checkbox-container__label form__label" for="I1474308989"></label>
+          </div>
+        </div>
         <!-- Поле: Управление медиа-файлами -->
         <div class="cell grid-table__cell grid-table__cell_text">
           <div class="cell__title">
