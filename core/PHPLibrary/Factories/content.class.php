@@ -28,6 +28,7 @@ use \core\PHPLibrary\EntryCategory as EntityEntryCategory;
 use \core\PHPLibrary\EntryComment as EntityEntryComment;
 use \core\PHPLibrary\EntrySample as EntityEntrySample;
 use \core\PHPLibrary\PageStatic as EntityPageStatic;
+use \core\PHPLibrary\CompositePage as EntityCompositePage;
 
 class Content
 {
@@ -51,6 +52,7 @@ class Content
       'entryComment' => new EntityEntryComment($CMSCore, $data['id']),
       'entrySample' => new EntityEntrySample($CMSCore, $data['id']),
       'pageStatic' => new EntityPageStatic($CMSCore, $data['id']),
+      'compositePage' => new EntityCompositePage($CMSCore, $data['id']),
       default => throw new Exception('Entity is not exists')
     };
   }
