@@ -462,7 +462,7 @@ class CompositePage implements EntityTypeContent
    */
   public static function getByName(CMSCore $CMSCore, string $name) : ?CompositePage
   {
-    if (!$CMSCore->isComponentEnabled('composite-pages')) {
+    if (!$CMSCore->isComponentEnabled('compositePages')) {
       return null;
     }
 
@@ -509,7 +509,7 @@ class CompositePage implements EntityTypeContent
    */
   public static function existsByName(CMSCore $CMSCore, string $name) : bool
   {
-    if (!$CMSCore->isComponentEnabled('composite-pages')) {
+    if (!$CMSCore->isComponentEnabled('compositePages')) {
       return false;
     }
 
@@ -555,7 +555,7 @@ class CompositePage implements EntityTypeContent
    */
   public static function existsByID(CMSCore $CMSCore, int $id) : bool
   {
-    if (!$CMSCore->isComponentEnabled('composite-pages')) {
+    if (!$CMSCore->isComponentEnabled('compositePages')) {
       return false;
     }
 
@@ -599,7 +599,7 @@ class CompositePage implements EntityTypeContent
    */
   public function delete() : bool
   {
-    if (!$this->CMSCore->isComponentEnabled('composite-pages')) {
+    if (!$this->CMSCore->isComponentEnabled('compositePages')) {
       return false;
     }
 
@@ -646,7 +646,7 @@ class CompositePage implements EntityTypeContent
    */
   public static function create(CMSCore $CMSCore, string $name, int $authorID, array $texts, array $metadata = []) : ?CompositePage
   {
-    if (!$CMSCore->isComponentEnabled('composite-pages')) {
+    if (!$CMSCore->isComponentEnabled('compositePages')) {
       return null;
     }
 
@@ -741,7 +741,7 @@ class CompositePage implements EntityTypeContent
    */
   public function update(array $data) : bool
   {
-    if (!$this->CMSCore->isComponentEnabled('composite-pages')) {
+    if (!$this->CMSCore->isComponentEnabled('compositePages')) {
       return false;
     }
 
