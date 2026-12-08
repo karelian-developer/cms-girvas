@@ -432,6 +432,8 @@ export class PageCompositePage {
 
     container.querySelectorAll('.composite-page__block').forEach((blockElement) => {
       blockElement.addEventListener('dragstart', (event) => {
+        console.log('dragstart fired on block', blockElement.dataset.blockId);
+        
         draggedElement = blockElement;
         blockElement.classList.add('composite-page__block_dragging');
         event.dataTransfer.effectAllowed = 'move';
