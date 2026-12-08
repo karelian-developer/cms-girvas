@@ -1,6 +1,6 @@
-<div class="composite-page__block" data-block-id="{BLOCK_ID}" data-block-type="{BLOCK_TYPE}" draggable="true">
+<div class="composite-page__block" data-block-id="{BLOCK_ID}" data-block-type="{BLOCK_TYPE}">
   <div class="composite-page__block-header">
-    <span class="composite-page__block-drag-handle" title="{LANG:PAGE_COMPOSITE_PAGE_BLOCK_DRAG_HANDLE_TITLE}">≡</span>
+    <span class="composite-page__block-drag-handle" title="{LANG:PAGE_COMPOSITE_PAGE_BLOCK_DRAG_HANDLE_TITLE}" draggable="true">≡</span>
     <span class="composite-page__block-type">{BLOCK_TYPE}</span>
     <span class="composite-page__block-id">#{BLOCK_ID}</span>
   </div>
