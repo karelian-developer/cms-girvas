@@ -45,6 +45,8 @@ import {PageForm as PageAdminForm} from './page/admin/form.class.js';
 import {PageForms as PageAdminForms} from './page/admin/forms.class.js';
 import {PageContentBlock as PageAdminContentBlock} from './page/admin/contentBlock.class.js';
 import {PageContentBlocks as PageAdminContentBlocks} from './page/admin/contentBlocks.class.js';
+import {PageContentBlock as PageAdminCompositePage} from './page/admin/compositePage.class.js';
+import {PageContentBlocks as PageAdminCompositePages} from './page/admin/compositePages.class.js';
 import {PageGlobal as PageAdminGlobal} from './page/admin/global.class.js';
 import {PageGlobal as PageDefaultGlobal} from './page/global.class.js';
 import {Interactive} from '../interactive.class.js';
@@ -95,6 +97,8 @@ export class Page {
         case 'forms': this.target = new PageAdminForms(this, params); break;
         case 'contentBlock': this.target = new PageAdminContentBlock(this, params); break;
         case 'contentBlocks': this.target = new PageAdminContentBlocks(this, params); break;
+        case 'compositePage': this.target = new PageAdminCompositePage(this, params); break;
+        case 'compositePages': this.target = new PageAdminCompositePages(this, params); break;
         case 'global': this.target = new PageAdminGlobal(this, params); break;
       }
     }
