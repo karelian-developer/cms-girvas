@@ -120,7 +120,7 @@ class PageCompositePage implements InterfacePage
    */
   public function initSubnavigation() : void
   {
-    if (!$this->CMSCore->isComponentEnabled('composite-pages')) {
+    if (!$this->CMSCore->isComponentEnabled('compositePages')) {
       return;
     }
 
@@ -199,7 +199,7 @@ class PageCompositePage implements InterfacePage
    */
   public function assembly() : void
   {
-    if (!$this->CMSCore->isComponentEnabled('composite-pages')) {
+    if (!$this->CMSCore->isComponentEnabled('compositePages')) {
       $this->assemblyError(403);
       return;
     }
