@@ -417,36 +417,33 @@ export class PageCompositePage {
 
     let draggedElement = null;
 
-    // Разрешаем drop на всём контейнере — убирает not-allowed
+    // Разрешаем drop на всём контейнере
     container.addEventListener('dragover', (event) => {
-      event.preventDefault(); // это ключевая строка
+      event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
     });
 
-    container.addEventListener('drop', (event) => {
-      event.preventDefault();
-      // логика уже есть в обработчиках блоков, но подстрахуемся:
-      if (draggedElement === null) return;
-      // если drop пришёлся на пустое место контейнера — оставляем как есть
-    });
-
     container.querySelectorAll('.composite-page__block').forEach((blockElement) => {
-      blockElement.addEventListener('dragstart', (event) => {
-        console.log('dragstart fired on block', blockElement.dataset.blockId);
-        
+      const handle = blockElement.querySelector('.composite-page__block-drag-handle');
+      if (handle !== null) {
+        handle.setAttribute('draggable', 'true');
+      }
+
+      handle.setAttribute('draggable', 'true');
+
+      handle.addEventListener('dragstart', (event) => {
         draggedElement = blockElement;
         blockElement.classList.add('composite-page__block_dragging');
         event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId); // важно для Firefox
+        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
       });
 
-      blockElement.addEventListener('dragend', () => {
+      handle.addEventListener('dragend', () => {
         blockElement.classList.remove('composite-page__block_dragging');
         draggedElement = null;
         this.saveBlocksOrder();
       });
 
-      // Оставляем и на блоках — для точной вставки между ними
       blockElement.addEventListener('dragover', (event) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
