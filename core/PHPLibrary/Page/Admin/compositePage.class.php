@@ -44,7 +44,7 @@ class PageCompositePage implements InterfacePage
     'back' => [
       'name' => 'back',
       'iconName' => 'back',
-      'link' => '/composite-pages',
+      'link' => '/compositePages',
       'permanent' => true,
       'isActive' => false,
       'permission' => 'hasPermissionEditorCompositePagesEdit',

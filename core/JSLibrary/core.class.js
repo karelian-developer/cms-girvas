@@ -159,6 +159,8 @@ export class Core {
           if (this.searchParams.getPathPart(2) === 'forms') this.pages.admin.forms = new Page(this, 'admin', 'forms');
           if (this.searchParams.getPathPart(2) === 'contentBlock') this.pages.admin.contentBlock = new Page(this, 'admin', 'contentBlock');
           if (this.searchParams.getPathPart(2) === 'contentBlocks') this.pages.admin.contentBlocks = new Page(this, 'admin', 'contentBlocks');
+          if (this.searchParams.getPathPart(2) === 'compositePage') this.pages.admin.compositePage = new Page(this, 'admin', 'compositePage');
+          if (this.searchParams.getPathPart(2) === 'compositePages') this.pages.admin.compositePages = new Page(this, 'admin', 'compositePages');
         }
 
         this.pages.admin.global = new Page(this, 'admin', 'global');
