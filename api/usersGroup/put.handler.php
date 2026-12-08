@@ -57,6 +57,7 @@ if ($CMSCore->client->isLogged(2)) {
                   'editor_entries_categories_edit' => $usersGroupPermissions | UserGroup::PERMISSION_EDITOR_ENTRIES_CATEGORIES_EDIT,
                   'editor_pages_static_edit' => $usersGroupPermissions | UserGroup::PERMISSION_EDITOR_PAGES_STATIC_EDIT,
                   'editor_content_blocks_edit' => $usersGroupPermissions | UserGroup::PERMISSION_EDITOR_CONTENT_BLOCKS_EDIT,
+                  'editor_composite_pages_edit' => $usersGroupPermissions | UserGroup::PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT,
                   'base_entry_comment_create' => $usersGroupPermissions | UserGroup::PERMISSION_BASE_ENTRY_COMMENT_CREATE,
                   'base_entry_comment_change' => $usersGroupPermissions | UserGroup::PERMISSION_BASE_ENTRY_COMMENT_CHANGE,
                   'base_entry_comment_rate' => $usersGroupPermissions | UserGroup::PERMISSION_BASE_ENTRY_COMMENT_RATE,

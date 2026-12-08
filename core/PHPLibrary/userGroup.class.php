@@ -58,6 +58,7 @@ class UserGroup
   public const PERMISSION_EDITOR_ENTRIES_CATEGORIES_EDIT      = 1 << 12;
   public const PERMISSION_EDITOR_PAGES_STATIC_EDIT            = 1 << 13;
   public const PERMISSION_EDITOR_CONTENT_BLOCKS_EDIT          = 1 << 21;
+  public const PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT         = 1 << 22;
 
   public const PERMISSION_BASE_ENTRY_COMMENT_CREATE           = 1 << 14;
   public const PERMISSION_BASE_ENTRY_COMMENT_CHANGE           = 1 << 15;
@@ -621,6 +622,16 @@ class UserGroup
   public function hasPermissionEditorContentBlocksEdit() : bool
   {
     return $this->permissionCheck(self::PERMISSION_EDITOR_CONTENT_BLOCKS_EDIT);
+  }
+
+  /**
+   * Проверить наличие права редактирования сборных страниц
+   * 
+   * @return bool
+   */
+  public function hasPermissionEditorCompositePagesEdit() : bool
+  {
+    return $this->permissionCheck(self::PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT);
   }
 
   /**

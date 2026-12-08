@@ -188,6 +188,9 @@ class PageUserGroup implements InterfacePage
       'USERS_GROUP_PERMISSION_ADMIN_CONTENT_BLOCKS_MANAGEMENT_VALUE' => $usersGroup === null
         ? ''
         : (($usersGroup->permissionCheck(UserGroup::PERMISSION_ADMIN_CONTENT_BLOCKS_MANAGEMENT)) ? 'checked' : ''),
+      'USERS_GROUP_PERMISSION_ADMIN_COMPOSITE_PAGES_MANAGEMENT_VALUE' => $usersGroup === null
+        ? ''
+        : (($usersGroup->permissionCheck(UserGroup::PERMISSION_ADMIN_COMPOSITE_PAGES_MANAGEMENT)) ? 'checked' : ''),
       'USERS_GROUP_PERMISSION_ADMIN_SETTINGS_MANAGEMENT_VALUE' => $usersGroup === null
         ? ''
         : (($usersGroup->permissionCheck(UserGroup::PERMISSION_ADMIN_SETTINGS_MANAGEMENT)) ? 'checked' : ''),

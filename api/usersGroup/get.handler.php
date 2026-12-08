@@ -44,6 +44,7 @@ if ($CMSCore->urlp->getPath(3) == 'permissions') {
     $handlerOutputData['usersGroup']['permissions']['editor_entries_categories_edit'] = $usersGroup->permissionCheck(UserGroup::PERMISSION_EDITOR_ENTRIES_CATEGORIES_EDIT);
     $handlerOutputData['usersGroup']['permissions']['editor_pages_static_edit'] = $usersGroup->permissionCheck(UserGroup::PERMISSION_EDITOR_PAGES_STATIC_EDIT);
     $handlerOutputData['usersGroup']['permissions']['editor_content_blocks_edit'] = $usersGroup->permissionCheck(UserGroup::PERMISSION_EDITOR_CONTENT_BLOCKS_EDIT);
+    $handlerOutputData['usersGroup']['permissions']['editor_composite_pages_edit'] = $usersGroup->permissionCheck(UserGroup::PERMISSION_EDITOR_COMPOSITE_PAGES_EDIT);
     $handlerOutputData['usersGroup']['permissions']['base_entry_comment_create'] = $usersGroup->permissionCheck(UserGroup::PERMISSION_BASE_ENTRY_COMMENT_CREATE);
     $handlerOutputData['usersGroup']['permissions']['base_entry_comment_change'] = $usersGroup->permissionCheck(UserGroup::PERMISSION_BASE_ENTRY_COMMENT_CHANGE);
     $handlerOutputData['usersGroup']['permissions']['base_entry_comment_rate'] = $usersGroup->permissionCheck(UserGroup::PERMISSION_BASE_ENTRY_COMMENT_RATE);

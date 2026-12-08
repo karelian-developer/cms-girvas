@@ -134,6 +134,18 @@
             <label class="checkbox-container__label form__label" for="I1474308913"></label>
           </div>
         </div>
+        <!-- Поле: Управление сборными страницами CMS -->
+        <div class="cell grid-table__cell grid-table__cell_text">
+          <div class="cell__title">
+            {LANG:PAGE_USERS_GROUP_PERSMISSION_MANAGE_CMS_COMPOSITE_PAGES_TITLE}
+          </div>
+        </div>
+        <div class="cell grid-table__cell grid-table__cell_data">
+          <div class="form__checkbox-container checkbox-container">
+            <input class="checkbox-container__input form__input form__input_checkbox" id="I1474308914" name="user_group_permissions[]" type="checkbox" value="admin_composite_pages_management" {USERS_GROUP_PERMISSION_ADMIN_COMPOSITE_PAGES_MANAGEMENT_VALUE}>
+            <label class="checkbox-container__label form__label" for="I1474308914"></label>
+          </div>
+        </div>
         <!-- Поле: Управление настройками CMS -->
         <div class="cell grid-table__cell grid-table__cell_text">
           <div class="cell__title">
