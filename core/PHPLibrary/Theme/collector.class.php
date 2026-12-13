@@ -608,71 +608,80 @@ final class Collector
         return $themeString;
     }
 
-    return preg_replace_callback(
-      self::TEMPLATE_TAG_TPL_VAR_INCLUDE_PATTERN,
-      function ($m) use ($theme, $variables, $visited, $depth) {
-        $relativePath = $m[1];
-        $params = self::parseTplVarParameters($m[2] ?? '');
+    $needle = '{TPLVAR:';
+    $offset = 0;
+    $out = '';
+    $len = strlen($themeString);
 
-        // Дополняем общими переменными (значения параметров тега приоритетнее)
+    while (($start = strpos($themeString, $needle, $offset)) !== false) {
+      $out .= substr($themeString, $offset, $start - $offset);
+
+      // Ищем закрывающую } с балансировкой
+      $i = $start + strlen($needle);
+      $depthBraces = 0;
+      $end = null;
+      for (; $i < $len; $i++) {
+        $ch = $themeString[$i];
+        if ($ch === '{') { $depthBraces++; }
+        elseif ($ch === '}') {
+          if ($depthBraces === 0) { $end = $i; break; }
+          $depthBraces--;
+        }
+      }
+
+      if ($end === null) {
+        // незакрытый тег — оставляем как есть
+        $out .= substr($themeString, $start);
+        return $out;
+      }
+
+      $rawInside = substr($themeString, $start + strlen($needle), $end - $start - strlen($needle));
+
+      // Первая часть — путь (до | или \r\n)
+      if (preg_match('/^\s*([a-zA-Z0-9_\-\/\.]+)([\s\S]*)$/u', $rawInside, $mm)) {
+        $relativePath = $mm[1];
+        $paramsRaw = $mm[2];
+        $params = self::parseTplVarParameters($paramsRaw);
+
         $merged = array_merge($variables, $params);
-
-        $normalizedPath = str_replace(['\\', '..'], ['/', ''], $relativePath);
-        $normalizedPath = ltrim($normalizedPath, '/');
+        $normalizedPath = ltrim(str_replace(['\\', '..'], ['/', ''], $relativePath), '/');
         $fullPath = $theme->getPath() . '/' . $normalizedPath;
 
         if (in_array($fullPath, $visited, true)) {
-          return '';
-        }
+          // цикл — пропускаем
+        } elseif (!file_exists($fullPath)) {
+          $out .= self::missingTemplateError('Template variable include is not exists: ' . $normalizedPath);
+        } else {
+          $fileContent = file_get_contents($fullPath);
+          $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
 
-        if (!file_exists($fullPath)) {
-          $document = new DOMDocument();
-          $containerElement = $document->createElement('div');
-          $containerElement->setAttribute(
-            'style',
-            'background-color: pink; border: 1px solid red; color: red; padding: 10px 20px; font-size: 14px;'
-          );
-          $containerElement->appendChild(
-            $document->createElement('span', 'Template variable include is not exists: ' . $normalizedPath)
-          );
-          $document->appendChild($containerElement);
-          return $document->saveHTML();
-        }
-
-        $fileContent = file_get_contents($fullPath);
-        $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
-
-        // ВАЖНО: подставляем параметры через strtr — только литеральные {KEY}.
-        // Вложенные {TPL:...}, {CMS_VERSION} и т.п. остаются нетронутыми
-        // и будут обработаны на следующих этапах конвейера.
-        if (!empty($merged)) {
-          $replacements = [];
-          foreach ($merged as $name => $value) {
-            $replacements['{' . $name . '}'] = (string) $value;
+          if (!empty($merged)) {
+            $repl = [];
+            foreach ($merged as $k => $v) {
+              $repl['{' . $k . '}'] = (string) $v;
+            }
+            $fileContent = strtr($fileContent, $repl);
           }
-          $fileContent = strtr($fileContent, $replacements);
+
+          $fileContent = self::assemblyTemplatesVariablesIncludes(
+            $theme, $fileContent, $merged,
+            array_merge($visited, [$fullPath]), $depth + 1
+          );
+          $fileContent = self::assemblyTemplatesIncludes(
+            $theme, $fileContent, $merged,
+            array_merge($visited, [$fullPath]), $depth + 1
+          );
+
+          $out .= $fileContent;
         }
+      }
 
-        // Рекурсивно обрабатываем вложенные TPLVAR/TPL, сохраняя пост-обработку
-        $fileContent = self::assemblyTemplatesVariablesIncludes(
-          $theme,
-          $fileContent,
-          $merged,
-          array_merge($visited, [$fullPath]),
-          $depth + 1
-        );
-        $fileContent = self::assemblyTemplatesIncludes(
-          $theme,
-          $fileContent,
-          $merged,
-          array_merge($visited, [$fullPath]),
-          $depth + 1
-        );
+      $offset = $end + 1;
+    }
 
-        return $fileContent;
-      },
-      $themeString
-    );
+    $out .= substr($themeString, $offset);
+
+    return $out;
   }
 
   /**
