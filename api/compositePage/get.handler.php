@@ -24,8 +24,17 @@ if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
   $blocksData = [];
   $blocks = $compositePage->getBlocks();
 
-  // Получаем доступные TPL файлы из темы
-  $directory = CMS_ROOT_DIRECTORY . '/' . $CMSCore->theme->getURL() . '/templates/block';
+  // Получаем имя темы из конфигуратора (надёжный путь без инициализации Theme)
+  $themeBaseName = $CMSCore->configurator->existsDatabaseEntryValue('base_template')
+    ? $CMSCore->configurator->getDatabaseEntryValue('base_template')
+    : 'default';
+
+  $directory = CMS_ROOT_DIRECTORY . '/themes/admin/' . $themeBaseName . '/templates/block';
+  // Если не нашли в admin-теме — смотрим в активной теме сайта
+  if (!is_dir($directory)) {
+    $directory = CMS_ROOT_DIRECTORY . '/themes/' . $themeBaseName . '/templates/block';
+  }
+
   $availableTpls = [];
   if (is_dir($directory)) {
     foreach (glob($directory . '/*.tpl') as $file) {

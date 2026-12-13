@@ -71,6 +71,27 @@ if (!$pageID) {
     return;
   }
 
+  // Получаем URL темы через конфигуратор
+  $themeBaseName = $CMSCore->configurator->existsDatabaseEntryValue('base_template')
+    ? $CMSCore->configurator->getDatabaseEntryValue('base_template')
+    : 'default';
+
+  $availableTpls = [];
+  $directory = CMS_ROOT_DIRECTORY . '/themes/admin/' . $themeBaseName . '/templates/block';
+  if (is_dir($directory)) {
+    foreach (glob($directory . '/*.tpl') as $file) {
+      $availableTpls[] = basename($file);
+    }
+  }
+
+  $handlerOutputData['block'] = [
+    'id' => $block->getID(),
+    'type' => $block->getType(),
+    'title' => $title,
+    'content' => $content,
+    'availableTpls' => $availableTpls
+  ];
+
   $texts = [];
   $CMSLocalesNames = $CMSCore->getArrayLocalesNames();
   foreach ($CMSLocalesNames as $localeName) {
