@@ -698,7 +698,9 @@ export class PageCompositePage {
 
       const request = new Interactive('request', {
         method: this.compositePageID === null || this.statusCode === 404 ? 'PUT' : 'PATCH',
-        url: '/handler/compositePage?localeMessage=' + this.page.core.locales.admin.name
+        url: '/handler/compositePage' 
+          + (this.compositePageID !== null ? '/' + this.compositePageID : '') 
+          + '?localeMessage=' + this.page.core.locales.admin.name
       });
 
       request.target.data = formData;

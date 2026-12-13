@@ -12,6 +12,16 @@ if (!defined('IS_NOT_HACKED')) {
 $pageID = $CMSCore->urlp->getPath(2) ?? 0;
 
 // ============================================================
+// 0. СОХРАНЕНИЕ ПОРЯДКА БЛОКОВ (вместе с формой)
+// ============================================================
+if (isset($_PATCH['block_ids'])) {
+  $blockIDs = json_decode($_PATCH['block_ids'], true);
+  if (is_array($blockIDs) && $pageID > 0) {
+    CompositePageBlock::reorder($CMSCore, (int)$pageID, $blockIDs);
+  }
+}
+
+// ============================================================
 // 1. СОРТИРОВКА БЛОКОВ (DROP)
 // ============================================================
 if ($CMSCore->urlp->getPath(3) === 'blocks' && $CMSCore->urlp->getPath(4) === 'reorder') {
