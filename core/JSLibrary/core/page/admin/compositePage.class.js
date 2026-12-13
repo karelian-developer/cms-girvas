@@ -530,7 +530,7 @@ export class PageCompositePage {
 
       for (const block of blocks) {
         const rect = block.getBoundingClientRect();
-        const middleY = rect.top + rect.height / 2;
+        const middleY = rect.top + rect.height * .8;
 
         if (clientY < middleY) {
           insertBeforeElement = block;
