@@ -65,7 +65,7 @@ $themeBaseName = $CMSCore->configurator->existsDatabaseEntryValue('base_template
 $availableTpls = [];
 
 // Сначала ищем в теме сайта
-$directory = CMS_ROOT_DIRECTORY . '/themes/' . $themeBaseName . '/templates/page/compositePage/blocks';
+$directory = CMS_ROOT_DIRECTORY . '/themes/base/' . $themeBaseName . '/templates/page/compositePage/blocks';
 if (is_dir($directory)) {
   foreach (glob($directory . '/*.tpl') as $file) {
     $availableTpls[] = basename($file);

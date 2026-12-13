@@ -139,7 +139,12 @@ class PageCompositePage implements InterfacePage
    */
   private function getAvailableBlockTemplates() : array
   {
-    $directory = CMS_ROOT_DIRECTORY . '/' . $this->CMSCore->theme->getURL() . '/templates/page/compositePage/blocks';
+    $themeName = $this->CMSCore->configurator->existsDatabaseEntryValue('base_template')
+      ? $this->CMSCore->configurator->getDatabaseEntryValue('base_template')
+      : 'default';
+
+    // Ищем в теме сайта (base)
+    $directory = CMS_ROOT_DIRECTORY . '/themes/base/' . $themeName . '/templates/page/compositePage/blocks';
 
     if (!is_dir($directory)) {
       return [];
