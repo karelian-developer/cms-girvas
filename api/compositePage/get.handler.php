@@ -1,76 +1,114 @@
 <?php
 
 use \core\PHPLibrary\CompositePage as CompositePage;
+use \core\PHPLibrary\CompositePageBlock as CompositePageBlock;
 
 if (!defined('IS_NOT_HACKED')) {
   http_response_code(503);
   die('An attempted hacker attack has been detected.');
 }
 
-$pageID = $CMSCore->urlp->getPath(2) ?? 0;
+// ============================================================
+// 1. ПОЛУЧЕНИЕ ДАННЫХ ОТДЕЛЬНОГО БЛОКА
+// GET /handler/compositePage/{pageID}/block/{blockID}?locale=ru_RU
+// ============================================================
+if ($CMSCore->urlp->getPath(3) === 'block') {
+  $blockID = (int) $CMSCore->urlp->getPath(4);
 
-if (!is_numeric($pageID)) {
-  $handlerMessage = 'API ERROR: Invalid Page ID';
-  $handlerStatusCode = 0;
-  return;
-}
+  if (!$blockID || !CompositePageBlock::existsByID($CMSCore, $blockID)) {
+    $handlerMessage = 'API ERROR: Block not found.';
+    $handlerStatusCode = 0;
+    return;
+  }
 
-if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
-  $compositePage = new CompositePage($CMSCore, (int) $pageID);
-  $compositePage->initData(['*']);
+  $block = new CompositePageBlock($CMSCore, $blockID);
+  $block->initData(['texts', 'type', 'tpl', 'sortOrder']);
 
   $localeName = $_GET['locale'] ?? $CMSCore->locale->getName();
-  
-  $blocksData = [];
-  $blocks = $compositePage->getBlocks();
 
-  // Получаем имя темы из конфигуратора (надёжный путь без инициализации Theme)
-  $themeBaseName = $CMSCore->configurator->existsDatabaseEntryValue('base_template')
-    ? $CMSCore->configurator->getDatabaseEntryValue('base_template')
-    : 'default';
-
-  $directory = CMS_ROOT_DIRECTORY . '/themes/admin/' . $themeBaseName . '/templates/block';
-  // Если не нашли в admin-теме — смотрим в активной теме сайта
-  if (!is_dir($directory)) {
-    $directory = CMS_ROOT_DIRECTORY . '/themes/' . $themeBaseName . '/templates/block';
-  }
-
-  $availableTpls = [];
-  if (is_dir($directory)) {
-    foreach (glob($directory . '/*.tpl') as $file) {
-      $availableTpls[] = basename($file);
-    }
-    sort($availableTpls);
-  }
-
-  foreach ($blocks as $block) {
-    $block->initData(['*']);
-    $blocksData[] = [
-      'id' => $block->getID(),
-      'type' => $block->getType(),
-      'tpl' => $block->hasCustomTPL() ? $block->getTPL() : '',
-      'sortOrder' => $block->getSortOrder(),
-      'title' => $block->getTitle($localeName),
-      'content' => $block->getContent($localeName),
-      'availableTpls' => $availableTpls
-    ];
-  }
-
-  $handlerOutputData['compositePage'] = [
-    'id' => $compositePage->getID(),
-    'name' => $compositePage->getName(),
-    'title' => $compositePage->getTitle($localeName),
-    'SEOTitle' => $compositePage->getSEOTitle($localeName),
-    'SEODescription' => $compositePage->getSEODescription($localeName),
-    'keywords' => $compositePage->getKeywords($localeName),
-    'isPublished' => $compositePage->isPublished(),
-    'publishedUnixTimestamp' => $compositePage->getPublishedUnixTimestamp(),
-    'blocks' => $blocksData
+  $handlerOutputData['block'] = [
+    'id' => $block->getID(),
+    'type' => $block->getType(),
+    'tpl' => $block->hasCustomTPL() ? $block->getTPL() : '',
+    'sortOrder' => $block->getSortOrder(),
+    'title' => $block->getTitle($localeName),
+    'content' => $block->getContent($localeName)
   ];
 
   $handlerMessage = $CMSCore->locale->getSingleValueByKey('API_GET_DATA_SUCCESS');
   $handlerStatusCode = 1;
-} else {
+  return;
+}
+
+// ============================================================
+// 2. ПОЛУЧЕНИЕ ДАННЫХ ВСЕЙ СТРАНИЦЫ
+// GET /handler/compositePage/{pageID}
+// ============================================================
+$pageID = (int) $CMSCore->urlp->getPath(2);
+
+if (!$pageID || !CompositePage::existsByID($CMSCore, $pageID)) {
   $handlerMessage = 'API ERROR: Page not found.';
   $handlerStatusCode = 0;
+  return;
 }
+
+$compositePage = new CompositePage($CMSCore, $pageID);
+$compositePage->initData(['*']);
+
+$localeName = $_GET['locale'] ?? $CMSCore->locale->getName();
+
+// Получаем список доступных TPL-шаблонов из темы
+$themeBaseName = $CMSCore->configurator->existsDatabaseEntryValue('base_template')
+  ? $CMSCore->configurator->getDatabaseEntryValue('base_template')
+  : 'default';
+
+$availableTpls = [];
+
+$adminDirectory = CMS_ROOT_DIRECTORY . '/themes/admin/' . $themeBaseName . '/templates/block';
+if (is_dir($adminDirectory)) {
+  foreach (glob($adminDirectory . '/*.tpl') as $file) {
+    $availableTpls[] = basename($file);
+  }
+}
+
+if (empty($availableTpls)) {
+  $siteDirectory = CMS_ROOT_DIRECTORY . '/themes/' . $themeBaseName . '/templates/block';
+  if (is_dir($siteDirectory)) {
+    foreach (glob($siteDirectory . '/*.tpl') as $file) {
+      $availableTpls[] = basename($file);
+    }
+  }
+}
+
+sort($availableTpls);
+
+$blocksData = [];
+$blocks = $compositePage->getBlocks();
+
+foreach ($blocks as $block) {
+  $block->initData(['*']);
+  $blocksData[] = [
+    'id' => $block->getID(),
+    'type' => $block->getType(),
+    'tpl' => $block->hasCustomTPL() ? $block->getTPL() : '',
+    'sortOrder' => $block->getSortOrder(),
+    'title' => $block->getTitle($localeName),
+    'content' => $block->getContent($localeName),
+    'availableTpls' => $availableTpls
+  ];
+}
+
+$handlerOutputData['compositePage'] = [
+  'id' => $compositePage->getID(),
+  'name' => $compositePage->getName(),
+  'title' => $compositePage->getTitle($localeName),
+  'SEOTitle' => $compositePage->getSEOTitle($localeName),
+  'SEODescription' => $compositePage->getSEODescription($localeName),
+  'keywords' => $compositePage->getKeywords($localeName),
+  'isPublished' => $compositePage->isPublished(),
+  'publishedUnixTimestamp' => $compositePage->getPublishedUnixTimestamp(),
+  'blocks' => $blocksData
+];
+
+$handlerMessage = $CMSCore->locale->getSingleValueByKey('API_GET_DATA_SUCCESS');
+$handlerStatusCode = 1;
