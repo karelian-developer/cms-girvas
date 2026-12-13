@@ -179,6 +179,14 @@ export class PageCompositePage {
 
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+
+        const container = document.querySelector('[data-element="blocks-container"]');
+        this._blocksRects = Array.from(container.querySelectorAll('.composite-page__block'))
+          .filter((b) => b !== blockElement)
+          .map((b) => ({
+            element: b,
+            rect: b.getBoundingClientRect()
+          }));
       });
 
       handle.addEventListener('dragend', () => {
@@ -369,6 +377,14 @@ export class PageCompositePage {
 
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+
+      const container = document.querySelector('[data-element="blocks-container"]');
+      this._blocksRects = Array.from(container.querySelectorAll('.composite-page__block'))
+        .filter((b) => b !== blockElement)
+        .map((b) => ({
+          element: b,
+          rect: b.getBoundingClientRect()
+        }));
     });
 
     handle.addEventListener('dragend', () => {
@@ -462,12 +478,13 @@ export class PageCompositePage {
   finishDrag() {
     if (!this.draggedElement) return;
 
-    // Возвращаем стили
     this.draggedElement.style.opacity = '1';
     this.draggedElement.classList.remove('composite-page__block_dragging');
+    
+    // Очищаем кэш и ссылки
+    this._blocksRects = null;
     this.draggedElement = null;
 
-    // Сохраняем порядок
     this.saveBlocksOrder();
   }
 
@@ -534,28 +551,26 @@ export class PageCompositePage {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      if (!this.draggedElement) return;
+      if (!this.draggedElement || !this._blocksRects) return;
 
       const clientY = event.clientY;
-      
-      // Получаем все блоки, кроме текущего
-      const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
-        .filter((b) => b !== this.draggedElement);
 
       let insertBeforeElement = null;
 
-      for (const block of blocks) {
-        const rect = block.getBoundingClientRect();
-        const middleY = rect.top + 20;
+      // Используем закэшированные координаты
+      for (const item of this._blocksRects) {
+        const rect = item.rect;
+        
+        // Середина блока
+        const middleY = rect.top + rect.height / 2;
 
-        // Если курсор выше середины блока — вставляем перед ним
         if (clientY < middleY) {
-          insertBeforeElement = block;
+          insertBeforeElement = item.element;
           break;
         }
       }
 
-      // Двигаем сам блок (draggedElement), а не плейсхолдер
+      // Двигаем сам блок
       if (insertBeforeElement !== null) {
         if (insertBeforeElement.previousSibling !== this.draggedElement) {
           container.insertBefore(this.draggedElement, insertBeforeElement);
