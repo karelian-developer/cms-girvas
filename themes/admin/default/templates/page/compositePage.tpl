@@ -82,7 +82,6 @@
         </div>
         <div class="cell grid-table__cell grid-table__cell_data">
           <div class="form__checkbox-container checkbox-container">
-            <input type="hidden" name="compositePage_is_home" value="{COMPOSITE_PAGE_IS_HOME_VALUE}">
             <input class="checkbox-container__input form__input form__input_checkbox" id="compositePageIsHomeCheckbox" name="compositePage_is_home" type="checkbox" {COMPOSITE_PAGE_IS_HOME_CHECKED_VALUE}>
             <label class="checkbox-container__label form__label" for="compositePageIsHomeCheckbox"></label>
           </div>
@@ -99,7 +98,6 @@
         </div>
         <div class="cell grid-table__cell grid-table__cell_data">
           <div class="form__checkbox-container checkbox-container">
-            <input type="hidden" name="compositePage_url_prefix" value="{COMPOSITE_PAGE_URL_PREFIX_VALUE}">
             <input class="checkbox-container__input form__input form__input_checkbox" id="compositePageUrlPrefixCheckbox" name="compositePage_url_prefix" type="checkbox" {COMPOSITE_PAGE_URL_PREFIX_CHECKED_VALUE}>
             <label class="checkbox-container__label form__label" for="compositePageUrlPrefixCheckbox"></label>
           </div>

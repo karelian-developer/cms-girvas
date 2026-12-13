@@ -437,8 +437,6 @@ export class PageCompositePage {
     
     this._blocksRects = null;
     this.draggedElement = null;
-
-    this.saveBlocksOrder();
   }
 
   /**
@@ -689,6 +687,13 @@ export class PageCompositePage {
       const publishedDateInputElement = document.querySelector('[data-element="published-date-input"]');
       if (publishedDateInputElement !== null) {
         formData.append(publishedDateInputElement.name, publishedDateInputElement.value);
+      }
+
+      const container = document.querySelector('[data-element="blocks-container"]');
+      if (container !== null) {
+        const orderedBlockIDs = Array.from(container.querySelectorAll('.composite-page__block'))
+          .map((element) => parseInt(element.dataset.blockId, 10));
+        formData.append('block_ids', JSON.stringify(orderedBlockIDs));
       }
 
       const request = new Interactive('request', {
