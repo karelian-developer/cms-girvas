@@ -146,11 +146,13 @@
 
 .composite-page__block:hover {
   border-color: var(--common-main-color-3);
+  transition: border-color 0.2s ease;
 }
 
 .composite-page__block_dragging {
-  opacity: .5;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
+  opacity: 0.4;
+  border: 2px dashed var(--common-main-color-3);
+  background-color: var(--common-main-color-2);
 }
 
 .composite-page__block-header {
@@ -163,9 +165,7 @@
 .composite-page__block-drag-handle {
   cursor: grab;
   user-select: none;
-  font-size: 18px;
-  line-height: 1;
-  color: var(--common-main-color-3);
+  -webkit-user-select: none;
 }
 
 .composite-page__block-drag-handle:active {
