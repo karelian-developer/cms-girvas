@@ -503,28 +503,45 @@ export class PageCompositePage {
       const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
         .filter((b) => b !== this.draggedElement);
 
-      // Находим первый блок, середина которого ниже курсора
       let insertBeforeElement = null;
+      let insertAfterElement = null;
 
       for (const block of blocks) {
         const rect = block.getBoundingClientRect();
-        const blockMiddle = rect.top + rect.height;
 
-        if (event.clientY < blockMiddle) {
+        // Курсор внутри блока (в диапазоне от top до bottom)
+        if (event.clientY >= rect.top && event.clientY <= rect.bottom) {
+          const blockMiddle = rect.top + rect.height / 2;
+
+          if (event.clientY < blockMiddle) {
+            // Верхняя половина блока → вставляем ПЕРЕД ним
+            insertBeforeElement = block;
+          } else {
+            // Нижняя половина блока → вставляем ПОСЛЕ него
+            insertAfterElement = block;
+          }
+          break;
+        }
+
+        // Курсор выше блока → вставляем ПЕРЕД ним
+        if (event.clientY < rect.top) {
           insertBeforeElement = block;
           break;
         }
       }
 
-      if (insertBeforeElement === null) {
-        // Курсор ниже всех блоков — вставляем в конец
-        if (container.lastElementChild !== this.draggedElement) {
-          container.appendChild(this.draggedElement);
-        }
-      } else {
-        // Вставляем перед найденным блоком
+      if (insertBeforeElement !== null) {
         if (insertBeforeElement.previousSibling !== this.draggedElement) {
           container.insertBefore(this.draggedElement, insertBeforeElement);
+        }
+      } else if (insertAfterElement !== null) {
+        if (insertAfterElement.nextSibling !== this.draggedElement) {
+          container.insertBefore(this.draggedElement, insertAfterElement.nextSibling);
+        }
+      } else {
+        // Курсор ниже всех блоков → в конец
+        if (container.lastElementChild !== this.draggedElement) {
+          container.appendChild(this.draggedElement);
         }
       }
     };
