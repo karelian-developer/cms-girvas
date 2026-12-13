@@ -297,6 +297,29 @@ export class PageCompositePage {
     );
   }
 
+  initBlockDrag(blockElement) {
+    const handle = blockElement.querySelector('.composite-page__block-drag-handle');
+    if (handle === null) return;
+
+    blockElement.removeAttribute('draggable');
+    handle.setAttribute('draggable', 'true');
+
+    handle.addEventListener('dragstart', (event) => {
+      this.draggedElement = blockElement;
+      blockElement.classList.add('composite-page__block_dragging');
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+      setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
+    });
+
+    handle.addEventListener('dragend', () => {
+      blockElement.classList.remove('composite-page__block_dragging');
+      blockElement.style.opacity = '1';
+      this.draggedElement = null;
+      this.saveBlocksOrder();
+    });
+  }
+
   /**
    * Создать DOM-элемент блока
    *
@@ -317,7 +340,7 @@ export class PageCompositePage {
 
     blockElement.innerHTML = `
       <div class="composite-page__block-header">
-        <span class="composite-page__block-drag-handle" title="Перетащить">≡</span>
+        <span class="composite-page__block-drag-handle" title="Перетащить" draggable="true">≡</span>
         <span class="composite-page__block-type">${this.escapeHtml(block.type)}</span>
         <span class="composite-page__block-id">#${block.id}</span>
       </div>
@@ -408,68 +431,40 @@ export class PageCompositePage {
   }
 
   /**
-  Инициализация drag-and-drop сортировки блоков
-  */
+   Инициализация drag-and-drop сортировки блоков
+   */
   initDragAndDrop() {
     const container = document.querySelector('[data-element="blocks-container"]');
     if (container === null) return;
 
-    let draggedElement = null;
+    // Снимаем старый обработчик, если был
+    if (this._dragoverHandler) {
+      container.removeEventListener('dragover', this._dragoverHandler);
+    }
 
-    // Очищаем старые слушатели, если они были (в данном случае просто переопределяем логику для новых элементов)
-    // Так как renderBlocks очищает innerHTML, старые слушатели удаляются вместе с DOM-узлами.
-
-    container.addEventListener('dragover', (event) => {
+    this._dragoverHandler = (event) => {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
-      
+
+      if (this.draggedElement === null) return;
+
       const targetBlock = event.target.closest('.composite-page__block');
-      
-      if (targetBlock && targetBlock !== draggedElement && draggedElement !== null) {
-        const bounding = targetBlock.getBoundingClientRect();
-        const offset = event.clientY - bounding.top;
-        
-        // Определяем, вставлять до или после элемента
-        if (offset > bounding.height / 2) {
-          container.insertBefore(draggedElement, targetBlock.nextSibling);
-        } else {
-          container.insertBefore(draggedElement, targetBlock);
-        }
+      if (targetBlock === null || targetBlock === this.draggedElement) return;
+
+      const bounding = targetBlock.getBoundingClientRect();
+      const offset = event.clientY - bounding.top;
+
+      if (offset > bounding.height / 2) {
+        container.insertBefore(this.draggedElement, targetBlock.nextSibling);
+      } else {
+        container.insertBefore(this.draggedElement, targetBlock);
       }
-    });
+    };
+
+    container.addEventListener('dragover', this._dragoverHandler);
 
     container.querySelectorAll('.composite-page__block').forEach((blockElement) => {
-      const handle = blockElement.querySelector('.composite-page__block-drag-handle');
-      
-      // Убираем draggable с самого блока, чтобы перетаскивание инициировалось только через ручку
-      blockElement.removeAttribute('draggable');
-      
-      if (handle) {
-          handle.setAttribute('draggable', 'true');
-          
-          handle.addEventListener('dragstart', (event) => {
-            draggedElement = blockElement;
-            blockElement.classList.add('composite-page__block_dragging');
-            
-            // Установка данных для совместимости
-            event.dataTransfer.effectAllowed = 'move';
-            event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
-            
-            // Небольшая задержка для применения стилей прозрачности
-            setTimeout(() => {
-              blockElement.style.opacity = '0.4';
-            }, 0);
-          });
-
-          handle.addEventListener('dragend', () => {
-            blockElement.classList.remove('composite-page__block_dragging');
-            blockElement.style.opacity = '1';
-            draggedElement = null;
-            
-            // Сохраняем новый порядок блоков на сервере
-            this.saveBlocksOrder();
-          });
-      }
+      this.initBlockDrag(blockElement);
     });
   }
 
