@@ -335,40 +335,60 @@ export class PageCompositePage {
     );
   }
 
-  initBlockDrags() {
-    document.querySelectorAll('.composite-page__block').forEach((blockElement) => {
-      const handle = blockElement.querySelector('.composite-page__block-drag-handle');
-      if (handle === null || handle._dragInitialized) return;
+  initBlockDrag(blockElement) {
+    const handle = blockElement.querySelector('.composite-page__block-drag-handle');
+    if (handle === null) return;
 
-      handle._dragInitialized = true;
-      handle.setAttribute('draggable', 'true');
+    blockElement.removeAttribute('draggable');
+    handle.setAttribute('draggable', 'true');
 
-      handle.addEventListener('dragstart', (event) => {
-        this.draggedElement = blockElement;
-        
-        // Делаем блок полупрозрачным
-        blockElement.style.opacity = '0.4';
-        blockElement.classList.add('composite-page__block_dragging');
+    handle.addEventListener('dragstart', (event) => {
+      this.draggedElement = blockElement;
 
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+      // 1. Создаем плейсхолдер (он займет место в потоке)
+      this._placeholder = document.createElement('div');
+      this._placeholder.className = 'composite-page__placeholder';
+      
+      // Копируем высоту и отступы от блока
+      const rect = blockElement.getBoundingClientRect();
+      this._placeholder.style.height = rect.height + 'px';
+      this._placeholder.style.marginTop = window.getComputedStyle(blockElement).marginTop;
+      this._placeholder.style.marginBottom = window.getComputedStyle(blockElement).marginBottom;
+      
+      // Стили плейсхолдера
+      this._placeholder.style.border = '2px dashed var(--color-brand-primary, #007bff)';
+      this._placeholder.style.borderRadius = '8px';
+      this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
+      this._placeholder.style.pointerEvents = 'none';
+      this._placeholder.style.boxSizing = 'border-box';
 
-        // Создаем плейсхолдер и вставляем его ПЕРЕД блоком
-        this._placeholder = document.createElement('div');
-        this._placeholder.className = 'composite-page__placeholder';
-        // Копируем высоту, чтобы он занимал то же место
-        this._placeholder.style.height = blockElement.offsetHeight + 'px';
-        this._placeholder.style.margin = window.getComputedStyle(blockElement).margin;
-        this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
-        this._placeholder.style.border = '2px dashed #007bff';
-        this._placeholder.style.borderRadius = '8px';
+      // 2. Вставляем плейсхолдер на место блока
+      blockElement.parentNode.insertBefore(this._placeholder, blockElement);
 
-        blockElement.parentNode.insertBefore(this._placeholder, blockElement);
-      });
+      // 3. "Вырываем" сам блок из потока, чтобы он не занимал места и не двигал соседей
+      // Мы делаем его absolute, но он остается в DOM, поэтому drag не сломается
+      blockElement.style.position = 'absolute';
+      blockElement.style.width = rect.width + 'px';
+      blockElement.style.opacity = '0.4';
+      blockElement.style.zIndex = '1000';
+      // Смещаем его далеко за экран, чтобы он не перекрывал плейсхолдер
+      blockElement.style.top = '-9999px'; 
+      blockElement.style.left = '-9999px';
 
-      handle.addEventListener('dragend', () => {
-        this.finishDrag();
-      });
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+
+      const container = document.querySelector('[data-element="blocks-container"]');
+      this._blocksRects = Array.from(container.querySelectorAll('.composite-page__block'))
+        .filter((b) => b !== blockElement)
+        .map((b) => ({
+          element: b,
+          rect: b.getBoundingClientRect()
+        }));
+    });
+
+    handle.addEventListener('dragend', () => {
+      this.finishDrag();
     });
   }
 
@@ -458,20 +478,11 @@ export class PageCompositePage {
   finishDrag() {
     if (!this.draggedElement) return;
 
-    const container = document.querySelector('[data-element="blocks-container"]');
-
-    // Возвращаем блоку видимость
     this.draggedElement.style.opacity = '1';
     this.draggedElement.classList.remove('composite-page__block_dragging');
-
-    // Вставляем блок туда, где сейчас плейсхолдер
-    if (this._placeholder && this._placeholder.parentNode) {
-      container.insertBefore(this.draggedElement, this._placeholder);
-      this._placeholder.remove();
-    }
-
-    // Очищаем ссылки
-    this._placeholder = null;
+    
+    // Очищаем кэш и ссылки
+    this._blocksRects = null;
     this.draggedElement = null;
 
     this.saveBlocksOrder();
@@ -540,34 +551,33 @@ export class PageCompositePage {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      if (!this.draggedElement || !this._placeholder) return;
+      if (!this.draggedElement || !this._blocksRects) return;
 
       const clientY = event.clientY;
 
-      // Получаем все блоки
-      const blocks = Array.from(container.querySelectorAll('.composite-page__block'));
-
       let insertBeforeElement = null;
 
-      for (const block of blocks) {
-        const rect = block.getBoundingClientRect();
+      // Используем закэшированные координаты
+      for (const item of this._blocksRects) {
+        const rect = item.rect;
+        
+        // Середина блока
         const middleY = rect.top + rect.height / 2;
 
-        // Если курсор выше середины блока — вставляем плейсхолдер перед ним
         if (clientY < middleY) {
-          insertBeforeElement = block;
+          insertBeforeElement = item.element;
           break;
         }
       }
 
-      // Двигаем ПЛЕЙСХОЛДЕР (а не сам блок)
+      // Двигаем сам блок
       if (insertBeforeElement !== null) {
-        if (insertBeforeElement.previousSibling !== this._placeholder) {
-          container.insertBefore(this._placeholder, insertBeforeElement);
+        if (insertBeforeElement.previousSibling !== this.draggedElement) {
+          container.insertBefore(this.draggedElement, insertBeforeElement);
         }
       } else {
-        if (container.lastElementChild !== this._placeholder) {
-          container.appendChild(this._placeholder);
+        if (container.lastElementChild !== this.draggedElement) {
+          container.appendChild(this.draggedElement);
         }
       }
     };
