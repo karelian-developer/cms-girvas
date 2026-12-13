@@ -149,12 +149,42 @@ export class PageCompositePage {
       this.initButtons(localeData, elementForm);
       this.initBlocksManagement(localeData);
       this.initDragAndDrop();
+      this.initBlockDrags();
 
       if (this.compositePageID !== null && this.statusCode !== 404) {
         this.loadCompositePage();
       } else {
         this.toggleActionButtonsVisibility(false);
       }
+    });
+  }
+
+  /**
+   * Навесить dragstart/dragend на все существующие ручки блоков
+   */
+  initBlockDrags() {
+    document.querySelectorAll('.composite-page__block').forEach((blockElement) => {
+      const handle = blockElement.querySelector('.composite-page__block-drag-handle');
+      if (handle === null) return;
+      if (handle._dragInitialized) return;  // защита от повторного навешивания
+
+      handle._dragInitialized = true;
+      handle.setAttribute('draggable', 'true');
+
+      handle.addEventListener('dragstart', (event) => {
+        this.draggedElement = blockElement;
+        blockElement.classList.add('composite-page__block_dragging');
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+        setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
+      });
+
+      handle.addEventListener('dragend', () => {
+        blockElement.classList.remove('composite-page__block_dragging');
+        blockElement.style.opacity = '1';
+        this.draggedElement = null;
+        this.saveBlocksOrder();
+      });
     });
   }
 
@@ -368,16 +398,6 @@ export class PageCompositePage {
     const handle = blockElement.querySelector('.composite-page__block-drag-handle');
     if (handle !== null) {
       handle.setAttribute('draggable', 'true');
-
-      handle.addEventListener('dragstart', (event) => {
-        this.draggedElement = blockElement;
-        console.log('draggedElement set:', this.draggedElement);
-        blockElement.classList.add('composite-page__block_dragging');
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
-        setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
-        console.log('dragstart OK for block', blockElement.dataset.blockId);
-      });
 
       handle.addEventListener('dragend', () => {
         blockElement.classList.remove('composite-page__block_dragging');
