@@ -491,6 +491,7 @@ export class PageCompositePage {
         container.insertBefore(this.draggedElement, targetBlock);
       }
     };
+  }
 
   /**
    * Сохранить порядок блоков
