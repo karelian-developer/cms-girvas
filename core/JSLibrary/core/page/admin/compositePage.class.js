@@ -308,7 +308,6 @@ export class PageCompositePage {
     blockElement.classList.add('composite-page__block');
     blockElement.dataset.blockId = block.id;
     blockElement.dataset.blockType = block.type;
-    blockElement.setAttribute('draggable', 'true');
 
     const tplOptions = ['<option value="">По умолчанию</option>'];
     (block.availableTpls ?? []).forEach((tplName) => {
@@ -409,56 +408,68 @@ export class PageCompositePage {
   }
 
   /**
-   * Инициализация drag-and-drop сортировки блоков
-   */
+  Инициализация drag-and-drop сортировки блоков
+  */
   initDragAndDrop() {
     const container = document.querySelector('[data-element="blocks-container"]');
     if (container === null) return;
 
     let draggedElement = null;
 
-    // Разрешаем drop на всём контейнере
+    // Очищаем старые слушатели, если они были (в данном случае просто переопределяем логику для новых элементов)
+    // Так как renderBlocks очищает innerHTML, старые слушатели удаляются вместе с DOM-узлами.
+
     container.addEventListener('dragover', (event) => {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
+      
+      const targetBlock = event.target.closest('.composite-page__block');
+      
+      if (targetBlock && targetBlock !== draggedElement && draggedElement !== null) {
+        const bounding = targetBlock.getBoundingClientRect();
+        const offset = event.clientY - bounding.top;
+        
+        // Определяем, вставлять до или после элемента
+        if (offset > bounding.height / 2) {
+          container.insertBefore(draggedElement, targetBlock.nextSibling);
+        } else {
+          container.insertBefore(draggedElement, targetBlock);
+        }
+      }
     });
 
     container.querySelectorAll('.composite-page__block').forEach((blockElement) => {
       const handle = blockElement.querySelector('.composite-page__block-drag-handle');
-      if (handle !== null) {
-        handle.setAttribute('draggable', 'true');
+      
+      // Убираем draggable с самого блока, чтобы перетаскивание инициировалось только через ручку
+      blockElement.removeAttribute('draggable');
+      
+      if (handle) {
+          handle.setAttribute('draggable', 'true');
+          
+          handle.addEventListener('dragstart', (event) => {
+            draggedElement = blockElement;
+            blockElement.classList.add('composite-page__block_dragging');
+            
+            // Установка данных для совместимости
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+            
+            // Небольшая задержка для применения стилей прозрачности
+            setTimeout(() => {
+              blockElement.style.opacity = '0.4';
+            }, 0);
+          });
+
+          handle.addEventListener('dragend', () => {
+            blockElement.classList.remove('composite-page__block_dragging');
+            blockElement.style.opacity = '1';
+            draggedElement = null;
+            
+            // Сохраняем новый порядок блоков на сервере
+            this.saveBlocksOrder();
+          });
       }
-
-      handle.setAttribute('draggable', 'true');
-
-      handle.addEventListener('dragstart', (event) => {
-        draggedElement = blockElement;
-        blockElement.classList.add('composite-page__block_dragging');
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
-      });
-
-      handle.addEventListener('dragend', () => {
-        blockElement.classList.remove('composite-page__block_dragging');
-        draggedElement = null;
-        this.saveBlocksOrder();
-      });
-
-      blockElement.addEventListener('dragover', (event) => {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-
-        if (draggedElement === null || draggedElement === blockElement) return;
-
-        const bounding = blockElement.getBoundingClientRect();
-        const offset = event.clientY - bounding.top;
-
-        if (offset > bounding.height / 2) {
-          blockElement.parentNode.insertBefore(draggedElement, blockElement.nextSibling);
-        } else {
-          blockElement.parentNode.insertBefore(draggedElement, blockElement);
-        }
-      });
     });
   }
 
