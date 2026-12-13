@@ -499,34 +499,32 @@ export class PageCompositePage {
 
       if (!this.draggedElement) return;
 
-      // Все блоки, кроме тащимого
       const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
         .filter((b) => b !== this.draggedElement);
 
+      // Собираем «границы» — середины блоков и зазоры между ними
+      const positions = [];
+      blocks.forEach((block, index) => {
+        const rect = block.getBoundingClientRect();
+        positions.push({
+          block,
+          index,
+          top: rect.top,
+          bottom: rect.bottom,
+          middle: rect.top + rect.height / 2
+        });
+      });
+
+      // Находим ближайшую границу к курсору
       let insertBeforeElement = null;
       let insertAfterElement = null;
 
-      for (const block of blocks) {
-        const rect = block.getBoundingClientRect();
-
-        // Курсор внутри блока (в диапазоне от top до bottom)
-        if (event.clientY >= rect.top && event.clientY <= rect.bottom) {
-          const blockMiddle = rect.top + rect.height / 2;
-
-          if (event.clientY < blockMiddle) {
-            // Верхняя половина блока → вставляем ПЕРЕД ним
-            insertBeforeElement = block;
-          } else {
-            // Нижняя половина блока → вставляем ПОСЛЕ него
-            insertAfterElement = block;
-          }
+      for (const pos of positions) {
+        if (event.clientY < pos.middle) {
+          insertBeforeElement = pos.block;
           break;
-        }
-
-        // Курсор выше блока → вставляем ПЕРЕД ним
-        if (event.clientY < rect.top) {
-          insertBeforeElement = block;
-          break;
+        } else {
+          insertAfterElement = pos.block;
         }
       }
 
@@ -539,7 +537,6 @@ export class PageCompositePage {
           container.insertBefore(this.draggedElement, insertAfterElement.nextSibling);
         }
       } else {
-        // Курсор ниже всех блоков → в конец
         if (container.lastElementChild !== this.draggedElement) {
           container.appendChild(this.draggedElement);
         }
