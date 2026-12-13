@@ -247,7 +247,10 @@ class PageCompositePage implements InterfacePage
         $pageSEODescription = str_replace('"', '&quot;', $pageSEODescription);
 
         $pageKeywords = $compositePage->getKeywords($localeName);
-        $pageKeywords = str_replace('"', '&quot;', is_array($pageKeywords) ? implode(', ', $pageKeywords) : $pageKeywords);
+
+        $pageKeywords = array_map(function($kw) {
+          return str_replace('"', '&quot;', $kw);
+        }, $pageKeywords);
 
         $this->CMSCore->configurator->setMetaTitle($pageSEOTitle);
         $this->CMSCore->configurator->setMetaDescription($pageSEODescription);
