@@ -331,20 +331,16 @@ final class SystemCore implements CoreInterface
     $CMSTheme = $this->theme;
 
     if ($dir === '' || $dir === null || $dir === '/') {
-      if (class_exists('\core\PHPLibrary\CompositePages')) {
-        $homePage = \core\PHPLibrary\CompositePages::getHomePage($this);
+      $homePage = \core\PHPLibrary\CompositePages::getHomePage($this);
         
-        if ($homePage !== null && $homePage->isPublished()) {
-          $this->pageDirArray = ['composite', 'home'];
-          
-          // Создаем объект страницы
-          require_once CMS_ROOT_DIRECTORY . '/core/PHPLibrary/Page/composite.class.php';
-          $this->page = new \core\PHPLibrary\Page\PageComposite($this, new Page($this));
-          
-          // Записываем в массив (так требует архитектура ядра)
-          $this->pageDirArray = ['composite' => &$this->page];
-          return true;
-        }
+      if ($homePage !== null && $homePage->isPublished()) {
+        $this->pageDirArray = ['composite', 'home'];
+        
+        $this->page = new \core\PHPLibrary\Page\PageComposite($this, new Page($this));
+        
+        // Записываем в массив (так требует архитектура ядра)
+        $this->pageDirArray = ['composite' => &$this->page];
+        return true;
       }
     }
 
