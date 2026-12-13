@@ -149,10 +149,14 @@
   transition: border-color 0.2s ease;
 }
 
+.composite-page__placeholder {
+  box-sizing: border-box;
+  width: 100%;
+  transition: all 0.1s ease;
+}
+
 .composite-page__block_dragging {
-  opacity: 0.4;
-  border: 2px dashed var(--common-main-color-3);
-  background-color: var(--common-main-color-2);
+  opacity: 0.5;
 }
 
 .composite-page__block-header {

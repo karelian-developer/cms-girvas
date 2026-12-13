@@ -172,35 +172,28 @@ export class PageCompositePage {
       handle.setAttribute('draggable', 'true');
 
       handle.addEventListener('dragstart', (event) => {
-        console.log('dragstart, block:', blockElement.dataset.blockId);
-
         this.draggedElement = blockElement;
 
+        // 1. Сначала запоминаем высоту
+        const blockHeight = blockElement.offsetHeight;
+
+        // 2. Создаем плейсхолдер правильной высоты
         this._placeholder = document.createElement('div');
         this._placeholder.className = 'composite-page__placeholder';
-        this._placeholder.style.height = blockElement.offsetHeight + 'px';
+        this._placeholder.style.height = blockHeight + 'px';
         this._placeholder.style.border = '2px dashed var(--color-brand-primary)';
         this._placeholder.style.borderRadius = '8px';
         this._placeholder.style.margin = '8px 0';
         this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
 
+        // 3. Вставляем плейсхолдер на место блока
         blockElement.parentNode.insertBefore(this._placeholder, blockElement);
 
-        blockElement.classList.add('composite-page__block_dragging');
+        // 4. Только теперь прячем сам блок
         blockElement.style.display = 'none';
 
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
-
-        setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
-
-        const container = document.querySelector('[data-element="blocks-container"]');
-        this._blocksRects = Array.from(container.querySelectorAll('.composite-page__block'))
-          .filter((b) => b !== blockElement)
-          .map((b) => ({
-            element: b,
-            rect: b.getBoundingClientRect()
-          }));
       });
 
       handle.addEventListener('dragend', () => {
@@ -473,23 +466,23 @@ export class PageCompositePage {
 
     const container = document.querySelector('[data-element="blocks-container"]');
 
+    // Возвращаем видимость блоку ДО того, как его переместить
+    this.draggedElement.style.display = '';
+    this.draggedElement.style.opacity = '';
+    this.draggedElement.classList.remove('composite-page__block_dragging');
+
     // Если плейсхолдер ещё в DOM — ставим блок на его место
     if (this._placeholder && this._placeholder.parentNode) {
       container.insertBefore(this.draggedElement, this._placeholder);
       this._placeholder.remove();
-    } 
-    // Если плейсхолдера нет (например, drop не сработал) — ставим в конец, чтобы не потерять
-    else {
-      container.appendChild(this.draggedElement);
     }
-
-    // Возвращаем видимость блоку
-    this.draggedElement.style.display = '';
-    this.draggedElement.classList.remove('composite-page__block_dragging');
 
     // Очищаем состояние
     this._placeholder = null;
     this.draggedElement = null;
+
+    // Сохраняем порядок на сервере
+    this.saveBlocksOrder();
   }
 
   /**
@@ -547,6 +540,7 @@ export class PageCompositePage {
 
     container.addEventListener('drop', (event) => {
       event.preventDefault();
+      // Не вызываем здесь finishDrag, так как dragend сработает сразу после
     });
 
     if (this._dragoverHandler) {
@@ -561,38 +555,31 @@ export class PageCompositePage {
 
       const clientY = event.clientY;
 
-      // Блоки без draggedElement и без плейсхолдера
+      // Блоки без draggedElement
       const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
         .filter((b) => b !== this.draggedElement);
 
       let insertBeforeElement = null;
-      let insertAfterElement = null;
 
       for (const block of blocks) {
         const rect = block.getBoundingClientRect();
-        const topZone = rect.top + rect.height * 0.3;    // верхняя зона
-        const bottomZone = rect.bottom - rect.height * 0.3; // нижняя зона
+        
+        // Порог 50% (середина). Если курсор выше середины - ставим перед блоком
+        const middleZone = rect.top + rect.height / 2;
 
-        if (clientY < topZone) {
+        if (clientY < middleZone) {
           insertBeforeElement = block;
-          break;
-        } else if (clientY > bottomZone) {
-          insertAfterElement = block;
-        } else {
           break;
         }
       }
 
-      // Двигаем ПЛЕЙСХОЛДЕР, а не draggedElement
+      // Двигаем ПЛЕЙСХОЛДЕР
       if (insertBeforeElement !== null) {
         if (insertBeforeElement.previousSibling !== this._placeholder) {
           container.insertBefore(this._placeholder, insertBeforeElement);
         }
-      } else if (insertAfterElement !== null) {
-        if (insertAfterElement.nextSibling !== this._placeholder) {
-          container.insertBefore(this._placeholder, insertAfterElement.nextSibling);
-        }
       } else {
+        // Если курсор ниже всех блоков — ставим в конец
         if (container.lastElementChild !== this._placeholder) {
           container.appendChild(this._placeholder);
         }
