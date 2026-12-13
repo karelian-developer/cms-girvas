@@ -140,7 +140,23 @@ class CompositePage implements EntityTypeContent
    */
   public function getURL() : string
   {
-    return '/page/' . $this->getName();
+    $metadata = [];
+    if (property_exists($this, 'metadata')) {
+      $metadata = json_decode($this->metadata, true) ?: [];
+    }
+
+    // 1. Если страница назначена стартовой — она открывается по корню
+    if (!empty($metadata['isHomePage'])) {
+      return '/';
+    }
+
+    // 2. Если префикс отключён — открывается по /{name}
+    if (isset($metadata['urlPrefixEnabled']) && !$metadata['urlPrefixEnabled']) {
+      return '/' . $this->getName();
+    }
+
+    // 3. По умолчанию — с префиксом /composite/
+    return '/composite/' . $this->getName();
   }
 
   /**

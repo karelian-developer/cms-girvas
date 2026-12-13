@@ -105,6 +105,20 @@ if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
   if (!empty($texts)) {
     $pageData['texts'] = $texts;
   }
+
+  if (!isset($pageData['metadata'])) {
+    $pageData['metadata'] = [];
+  }
+
+  // isHomePage
+  if (isset($_PATCH['compositePage_is_home'])) {
+    $pageData['metadata']['isHomePage'] = (bool) $_PATCH['compositePage_is_home'];
+  }
+
+  // urlPrefixEnabled
+  if (isset($_PATCH['compositePage_url_prefix'])) {
+    $pageData['metadata']['urlPrefixEnabled'] = (bool) $_PATCH['compositePage_url_prefix'];
+  }
   
   if (!empty($pageData) && $compositePage->update($pageData)) {
     $handlerMessage = 'Страница успешно обновлена.';

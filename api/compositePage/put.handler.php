@@ -111,6 +111,13 @@ if (!$pageID) {
     }
   }
 
+  $metadata = [
+    'isHomePage' => (bool) ($_PUT['compositePage_is_home'] ?? false),
+    'urlPrefixEnabled' => (bool) ($_PUT['compositePage_url_prefix'] ?? false),
+  ];
+
+  $compositePage = CompositePage::create($CMSCore, $name, 1, $texts, $metadata);
+
   $compositePage = CompositePage::create($CMSCore, $name, 1, $texts);
 
   if ($compositePage) {

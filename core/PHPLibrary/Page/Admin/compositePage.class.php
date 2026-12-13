@@ -192,9 +192,9 @@ class PageCompositePage implements InterfacePage
     );
   }
 
-  /**
+    /**
    * Сборка
-   *
+   * 
    * @return void
    */
   public function assembly() : void
@@ -232,6 +232,18 @@ class PageCompositePage implements InterfacePage
         return;
       }
     }
+
+    // Читаем metadata для чекбоксов
+    $metadata = [];
+    if ($compositePage !== null && property_exists($compositePage, 'metadata')) {
+      $metadata = json_decode($compositePage->metadata, true) ?: [];
+    }
+    
+    // Значения по умолчанию
+    $isHomePage = !empty($metadata['isHomePage']);
+    $urlPrefixEnabled = array_key_exists('urlPrefixEnabled', $metadata) 
+      ? (bool) $metadata['urlPrefixEnabled'] 
+      : true;
 
     $templatesAssembled = [];
     $templatesEditorAssembled = [];
@@ -332,6 +344,38 @@ class PageCompositePage implements InterfacePage
         $compositePage !== null
           ? date('Y-m-d\TH:i', $compositePage->getPublishedUnixTimestamp())
           : date('Y-m-d\TH:i', time())
+      );
+    }
+
+    // === ЧЕКБОКСЫ: Стартовая страница ===
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_IS_HOME_CHECKED_VALUE')) {
+      ThemeCollector::addTemplateVariable(
+        $templatesAssembled,
+        'COMPOSITE_PAGE_IS_HOME_CHECKED_VALUE',
+        $isHomePage ? 'checked' : ''
+      );
+    }
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_IS_HOME_VALUE')) {
+      ThemeCollector::addTemplateVariable(
+        $templatesAssembled,
+        'COMPOSITE_PAGE_IS_HOME_VALUE',
+        $isHomePage ? '1' : '0'
+      );
+    }
+
+    // === ЧЕКБОКСЫ: Префикс URL ===
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_URL_PREFIX_CHECKED_VALUE')) {
+      ThemeCollector::addTemplateVariable(
+        $templatesAssembled,
+        'COMPOSITE_PAGE_URL_PREFIX_CHECKED_VALUE',
+        $urlPrefixEnabled ? 'checked' : ''
+      );
+    }
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_URL_PREFIX_VALUE')) {
+      ThemeCollector::addTemplateVariable(
+        $templatesAssembled,
+        'COMPOSITE_PAGE_URL_PREFIX_VALUE',
+        $urlPrefixEnabled ? '1' : '0'
       );
     }
 

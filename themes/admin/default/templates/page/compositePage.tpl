@@ -71,6 +71,39 @@
         <div class="cell grid-table__cell grid-table__cell_data">
           <textarea name="compositePage_keywords_rus" class="textarea form__textarea" placeholder="{LANG:PAGE_COMPOSITE_PAGE_INPUT_KEYWORDS_PLACEHOLDER}" data-element="input-keywords">{COMPOSITE_PAGE_KEYWORDS}</textarea>
         </div>
+        <!-- Поле: Стартовая страница -->
+        <div class="cell grid-table__cell grid-table__cell_text">
+          <div class="cell__title">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_IS_HOME_LABEL}
+          </div>
+          <div class="cell__description">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_IS_HOME_DESCRIPTION}
+          </div>
+        </div>
+        <div class="cell grid-table__cell grid-table__cell_data">
+          <div class="form__checkbox-container checkbox-container">
+            <input type="hidden" name="compositePage_is_home" value="{COMPOSITE_PAGE_IS_HOME_VALUE}">
+            <input class="checkbox-container__input form__input form__input_checkbox" id="compositePageIsHomeCheckbox" name="compositePage_is_home" type="checkbox" {COMPOSITE_PAGE_IS_HOME_CHECKED_VALUE}>
+            <label class="checkbox-container__label form__label" for="compositePageIsHomeCheckbox"></label>
+          </div>
+        </div>
+
+        <!-- Поле: Использовать префикс /composite/ -->
+        <div class="cell grid-table__cell grid-table__cell_text">
+          <div class="cell__title">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_URL_PREFIX_LABEL}
+          </div>
+          <div class="cell__description">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_URL_PREFIX_DESCRIPTION}
+          </div>
+        </div>
+        <div class="cell grid-table__cell grid-table__cell_data">
+          <div class="form__checkbox-container checkbox-container">
+            <input type="hidden" name="compositePage_url_prefix" value="{COMPOSITE_PAGE_URL_PREFIX_VALUE}">
+            <input class="checkbox-container__input form__input form__input_checkbox" id="compositePageUrlPrefixCheckbox" name="compositePage_url_prefix" type="checkbox" {COMPOSITE_PAGE_URL_PREFIX_CHECKED_VALUE}>
+            <label class="checkbox-container__label form__label" for="compositePageUrlPrefixCheckbox"></label>
+          </div>
+        </div>
         <!-- Редактор блоков -->
         <div class="cell grid-table__cell grid-table__cell_editor" data-element="editor">
           <div class="composite-page__blocks-header">

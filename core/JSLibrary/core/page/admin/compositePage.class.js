@@ -656,7 +656,21 @@ export class PageCompositePage {
       event.preventDefault();
 
       const nameInputElement = document.querySelector('[data-element="input-name"]');
-      window.open(`/page/${nameInputElement.value}?locale=${this.currentLocaleName}`, '_blank');
+      const name = nameInputElement ? nameInputElement.value : '';
+
+      // Определяем URL в зависимости от чекбоксов
+      const isHomeCheckbox = document.querySelector('#compositePageIsHomeCheckbox');
+      const urlPrefixCheckbox = document.querySelector('#compositePageUrlPrefixCheckbox');
+
+      const isHome = isHomeCheckbox && isHomeCheckbox.checked;
+      const urlPrefix = urlPrefixCheckbox ? urlPrefixCheckbox.checked : true;
+
+      let url = '/';
+      if (!isHome) {
+        url = urlPrefix ? `/composite/${name}` : `/${name}`;
+      }
+
+      window.open(url + `?locale=${this.currentLocaleName}`, '_blank');
     });
 
     this.buttons.save.target.setCallback((event) => {
@@ -763,6 +777,15 @@ export class PageCompositePage {
     if (blocksPanelContainer !== null) {
       blocksPanelContainer.append(this.buttons.addBlock.target.element);
     }
+  }
+
+  getPreviewURL(name) {
+    const isHome = document.querySelector('[name="compositePage_is_home"]')?.checked ?? false;
+    const urlPrefix = document.querySelector('[name="compositePage_url_prefix"]')?.checked ?? false;
+
+    if (isHome) return '/';
+    if (!urlPrefix) return '/' + name;
+    return '/composite/' + name;
   }
 
   /**
