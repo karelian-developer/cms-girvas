@@ -134,7 +134,9 @@ class CompositePageBlock
       return $this->tpl;
     }
 
-    return sprintf('block_%s_default.tpl', $this->getType());
+    $typeCamelCase = ucfirst(strtolower($this->getType()));
+    
+    return sprintf('block%sDefault.tpl', $typeCamelCase);
   }
 
   /**

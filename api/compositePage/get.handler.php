@@ -57,24 +57,26 @@ $compositePage->initData(['*']);
 
 $localeName = $_GET['locale'] ?? $CMSCore->locale->getName();
 
-// Получаем список доступных TPL-шаблонов из темы
+// Получаем список доступных TPL-шаблонов из папки compositePage/blocks
 $themeBaseName = $CMSCore->configurator->existsDatabaseEntryValue('base_template')
   ? $CMSCore->configurator->getDatabaseEntryValue('base_template')
   : 'default';
 
 $availableTpls = [];
 
-$adminDirectory = CMS_ROOT_DIRECTORY . '/themes/admin/' . $themeBaseName . '/templates/block';
-if (is_dir($adminDirectory)) {
-  foreach (glob($adminDirectory . '/*.tpl') as $file) {
+// Сначала ищем в теме сайта
+$directory = CMS_ROOT_DIRECTORY . '/themes/' . $themeBaseName . '/templates/page/compositePage/blocks';
+if (is_dir($directory)) {
+  foreach (glob($directory . '/*.tpl') as $file) {
     $availableTpls[] = basename($file);
   }
 }
 
+// Если не нашли — ищем в теме админки
 if (empty($availableTpls)) {
-  $siteDirectory = CMS_ROOT_DIRECTORY . '/themes/' . $themeBaseName . '/templates/block';
-  if (is_dir($siteDirectory)) {
-    foreach (glob($siteDirectory . '/*.tpl') as $file) {
+  $directory = CMS_ROOT_DIRECTORY . '/themes/admin/' . $themeBaseName . '/templates/page/compositePage/blocks';
+  if (is_dir($directory)) {
+    foreach (glob($directory . '/*.tpl') as $file) {
       $availableTpls[] = basename($file);
     }
   }
