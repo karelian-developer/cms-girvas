@@ -528,6 +528,9 @@ export class PageCompositePage {
         }
       }
     };
+    
+    container.addEventListener('dragover', this._dragoverHandler);
+  }
 
   /**
    * Сохранить порядок блоков
