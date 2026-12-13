@@ -499,14 +499,10 @@ export class PageCompositePage {
       if (!this.draggedElement) return;
 
       const targetBlock = event.target.closest('.composite-page__block');
-      if (!targetBlock) return;  // ← убрали проверку targetBlock === draggedElement
+      if (!targetBlock) return;
 
       const bounding = targetBlock.getBoundingClientRect();
       const offset = event.clientY - bounding.top;
-
-      if (targetBlock === this.draggedElement) {
-        return;
-      }
 
       if (offset > bounding.height / 2) {
         // Вставляем после targetBlock
