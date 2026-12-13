@@ -176,8 +176,21 @@ export class PageCompositePage {
 
         this.draggedElement = blockElement;
         blockElement.classList.add('composite-page__block_dragging');
+        blockElement.style.display = 'none';
+
+        this._placeholder = document.createElement('div');
+        this._placeholder.className = 'composite-page__placeholder';
+        this._placeholder.style.height = blockElement.offsetHeight + 'px';
+        this._placeholder.style.border = '2px dashed var(--color-brand-primary)';
+        this._placeholder.style.borderRadius = '8px';
+        this._placeholder.style.margin = '8px 0';
+        this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
+
+        blockElement.parentNode.insertBefore(this._placeholder, blockElement);
+
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+
         setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
 
         const container = document.querySelector('[data-element="blocks-container"]');
@@ -190,8 +203,14 @@ export class PageCompositePage {
       });
 
       handle.addEventListener('dragend', () => {
+        if (this._placeholder && this._placeholder.parentNode) {
+          // Если drop не сработал — вставляем блок обратно на место плейсхолдера
+          container.insertBefore(blockElement, this._placeholder);
+          this._placeholder.remove();
+          this._placeholder = null;
+        }
+        blockElement.style.display = '';
         blockElement.classList.remove('composite-page__block_dragging');
-        blockElement.style.opacity = '1';
         this.draggedElement = null;
         this._blocksRects = null;
       });
@@ -350,8 +369,21 @@ export class PageCompositePage {
 
       this.draggedElement = blockElement;
       blockElement.classList.add('composite-page__block_dragging');
+      blockElement.style.display = 'none';
+
+      this._placeholder = document.createElement('div');
+      this._placeholder.className = 'composite-page__placeholder';
+      this._placeholder.style.height = blockElement.offsetHeight + 'px';
+      this._placeholder.style.border = '2px dashed var(--color-brand-primary)';
+      this._placeholder.style.borderRadius = '8px';
+      this._placeholder.style.margin = '8px 0';
+      this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
+
+      blockElement.parentNode.insertBefore(this._placeholder, blockElement);
+
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+
       setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
 
       const container = document.querySelector('[data-element="blocks-container"]');
@@ -364,8 +396,14 @@ export class PageCompositePage {
     });
 
     handle.addEventListener('dragend', () => {
+      if (this._placeholder && this._placeholder.parentNode) {
+        // Если drop не сработал — вставляем блок обратно на место плейсхолдера
+        container.insertBefore(blockElement, this._placeholder);
+        this._placeholder.remove();
+        this._placeholder = null;
+      }
+      blockElement.style.display = '';
       blockElement.classList.remove('composite-page__block_dragging');
-      blockElement.style.opacity = '1';
       this.draggedElement = null;
       this._blocksRects = null;
     });
@@ -420,8 +458,14 @@ export class PageCompositePage {
       handle.setAttribute('draggable', 'true');
 
       handle.addEventListener('dragend', () => {
+        if (this._placeholder && this._placeholder.parentNode) {
+          // Если drop не сработал — вставляем блок обратно на место плейсхолдера
+          container.insertBefore(blockElement, this._placeholder);
+          this._placeholder.remove();
+          this._placeholder = null;
+        }
+        blockElement.style.display = '';
         blockElement.classList.remove('composite-page__block_dragging');
-        blockElement.style.opacity = '1';
         this.draggedElement = null;
         this._blocksRects = null;
       });
@@ -502,10 +546,20 @@ export class PageCompositePage {
 
     container.addEventListener('drop', (event) => {
       event.preventDefault();
-      if (this.draggedElement) {
+      if (this.draggedElement && this._placeholder) {
+        // Вставляем draggedElement туда, где сейчас плейсхолдер
+        container.insertBefore(this.draggedElement, this._placeholder);
+        
+        // Удаляем плейсхолдер
+        this._placeholder.remove();
+        this._placeholder = null;
+
+        // Показываем блок обратно
+        this.draggedElement.style.display = '';
+        this.draggedElement.classList.remove('composite-page__block_dragging');
+
         this.saveBlocksOrder();
         this.draggedElement = null;
-        this._blocksRects = null;
       }
     });
 
@@ -517,11 +571,11 @@ export class PageCompositePage {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      if (!this.draggedElement) return;
+      if (!this.draggedElement || !this._placeholder) return;
 
       const clientY = event.clientY;
 
-      // Блоки без draggedElement
+      // Блоки без draggedElement и без плейсхолдера
       const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
         .filter((b) => b !== this.draggedElement);
 
@@ -530,45 +584,31 @@ export class PageCompositePage {
 
       for (const block of blocks) {
         const rect = block.getBoundingClientRect();
-
-        // Верхняя зона (30% от верха)
-        const topZone = rect.top + rect.height * 0.4;
-        // Нижняя зона (30% от низа)
-        const bottomZone = rect.bottom - rect.height * 0.4;
+        const topZone = rect.top + rect.height * 0.3;    // верхняя зона
+        const bottomZone = rect.bottom - rect.height * 0.3; // нижняя зона
 
         if (clientY < topZone) {
-          // Курсор в верхней зоне (или выше блока) → вставляем ПЕРЕД ним
           insertBeforeElement = block;
           break;
         } else if (clientY > bottomZone) {
-          // Курсор в нижней зоне (или ниже блока) → вставляем ПОСЛЕ него
           insertAfterElement = block;
-          // Не прерываем цикл, так как следующий блок может быть "перед" которым
-          // Но если мы нашли insertAfterElement, следующий блок будет insertBefore.
-          // Поэтому просто продолжаем поиск, чтобы найти первый блок, перед которым вставить.
         } else {
-          // Курсор в центральной зоне — ничего не меняем
-          // Оставляем текущие insertBefore/insertAfter как есть
           break;
         }
       }
 
-      // Приоритет: вставка ПЕРЕД блоком (если курсор в верхней зоне)
+      // Двигаем ПЛЕЙСХОЛДЕР, а не draggedElement
       if (insertBeforeElement !== null) {
-        if (insertBeforeElement.previousSibling !== this.draggedElement) {
-          container.insertBefore(this.draggedElement, insertBeforeElement);
+        if (insertBeforeElement.previousSibling !== this._placeholder) {
+          container.insertBefore(this._placeholder, insertBeforeElement);
         }
-      } 
-      // Иначе: вставка ПОСЛЕ блока (если курсор в нижней зоне)
-      else if (insertAfterElement !== null) {
-        if (insertAfterElement.nextSibling !== this.draggedElement) {
-          container.insertBefore(this.draggedElement, insertAfterElement.nextSibling);
+      } else if (insertAfterElement !== null) {
+        if (insertAfterElement.nextSibling !== this._placeholder) {
+          container.insertBefore(this._placeholder, insertAfterElement.nextSibling);
         }
-      }
-      // Если ни одна зона не сработала (курсор ниже всех блоков)
-      else {
-        if (container.lastElementChild !== this.draggedElement) {
-          container.appendChild(this.draggedElement);
+      } else {
+        if (container.lastElementChild !== this._placeholder) {
+          container.appendChild(this._placeholder);
         }
       }
     };
