@@ -546,7 +546,7 @@ export class PageCompositePage {
 
       for (const block of blocks) {
         const rect = block.getBoundingClientRect();
-        const middleY = rect.top + rect.height / 2;
+        const middleY = rect.top + 20;
 
         // Если курсор выше середины блока — вставляем перед ним
         if (clientY < middleY) {
