@@ -22,6 +22,7 @@ namespace core\PHPLibrary;
 
 use \core\PHPLibrary\Database\QueryBuilder as DatabaseQueryBuilder;
 use \core\PHPLibrary\CompositePage as EntityCompositePage;
+use \core\PHPLibrary\SystemCore as CMSCore;
 
 final class CompositePages
 {
