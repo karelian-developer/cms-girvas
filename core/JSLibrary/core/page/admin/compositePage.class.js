@@ -491,15 +491,26 @@ export class PageCompositePage {
       if (!this.draggedElement) return;
 
       const targetBlock = event.target.closest('.composite-page__block');
-      if (!targetBlock || targetBlock === this.draggedElement) return;
+      if (!targetBlock) return;  // ← убрали проверку targetBlock === draggedElement
 
       const bounding = targetBlock.getBoundingClientRect();
       const offset = event.clientY - bounding.top;
 
+      if (targetBlock === this.draggedElement) {
+        return;
+      }
+
       if (offset > bounding.height / 2) {
-        container.insertBefore(this.draggedElement, targetBlock.nextSibling);
+        // Вставляем после targetBlock
+        const nextSibling = targetBlock.nextSibling;
+        if (nextSibling !== this.draggedElement) {
+          container.insertBefore(this.draggedElement, nextSibling);
+        }
       } else {
-        container.insertBefore(this.draggedElement, targetBlock);
+        // Вставляем перед targetBlock
+        if (targetBlock.previousSibling !== this.draggedElement) {
+          container.insertBefore(this.draggedElement, targetBlock);
+        }
       }
     };
 
