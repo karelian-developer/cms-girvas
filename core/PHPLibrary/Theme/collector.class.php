@@ -430,8 +430,9 @@ final class Collector
     if (file_exists($filePath)) {
       $fileContent = file_get_contents($filePath);
       $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
-
+      error_log('BEFORE TPLVAR: ' . (str_contains($fileContent, '{TPLVAR:') ? 'HAS TPLVAR' : 'NO TPLVAR'));
       $fileContent = self::assemblyTemplatesVariablesIncludes($theme, $fileContent, $themeVariables);
+      error_log('AFTER TPLVAR: ' . (str_contains($fileContent, '{TPLVAR:') ? 'STILL HAS TPLVAR' : 'REPLACED'));
       $fileContent = self::assemblyTemplatesIncludes($theme, $fileContent, $themeVariables);
 
       return self::assembly($fileContent, $themeVariables);
@@ -654,16 +655,16 @@ final class Collector
           // цикл — пропускаем
         } elseif (!file_exists($fullPath)) {
           $document = new DOMDocument();
-          
+
           $containerElement = $document->createElement('div');
 
           $containerElement->setAttribute(
-              'style',
-              'background-color: pink; border: 1px solid red; color: red; padding: 10px 20px; font-size: 14px;'
+            'style',
+            'background-color: pink; border: 1px solid red; color: red; padding: 10px 20px; font-size: 14px;'
           );
 
           $containerElement->appendChild(
-              $document->createElement('span', 'Template variable include is not exists: ' . $normalizedPath)
+            $document->createElement('span', 'Template variable include is not exists: ' . $normalizedPath)
           );
 
           $document->appendChild($containerElement);
