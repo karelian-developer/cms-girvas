@@ -141,7 +141,7 @@
   border-radius: 8px;
   padding: 16px;
   background-color: var(--common-main-color-1);
-  transition: box-shadow .2s, opacity .2s, border-color .2s;
+  transition: box-shadow .2s, opacity .2s, border-color .2s, margin 0.15s ease;
 }
 
 .composite-page__block:hover {
