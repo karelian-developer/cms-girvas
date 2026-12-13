@@ -172,6 +172,8 @@ export class PageCompositePage {
       handle.setAttribute('draggable', 'true');
 
       handle.addEventListener('dragstart', (event) => {
+        console.log('dragstart, block:', blockElement.dataset.blockId);
+
         this.draggedElement = blockElement;
         blockElement.classList.add('composite-page__block_dragging');
         event.dataTransfer.effectAllowed = 'move';
@@ -336,6 +338,8 @@ export class PageCompositePage {
     handle.setAttribute('draggable', 'true');
 
     handle.addEventListener('dragstart', (event) => {
+      console.log('dragstart, block:', blockElement.dataset.blockId);
+
       this.draggedElement = blockElement;
       blockElement.classList.add('composite-page__block_dragging');
       event.dataTransfer.effectAllowed = 'move';
@@ -493,6 +497,8 @@ export class PageCompositePage {
     }
 
     this._dragoverHandler = (event) => {
+      console.log('dragover, draggedElement:', this.draggedElement);
+      
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
