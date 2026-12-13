@@ -185,7 +185,6 @@ export class PageCompositePage {
         blockElement.classList.remove('composite-page__block_dragging');
         blockElement.style.opacity = '1';
         this.draggedElement = null;
-        this.saveBlocksOrder();
       });
     });
   }
@@ -497,8 +496,6 @@ export class PageCompositePage {
     }
 
     this._dragoverHandler = (event) => {
-      console.log('dragover, draggedElement:', this.draggedElement);
-      
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
@@ -509,8 +506,28 @@ export class PageCompositePage {
 
       const bounding = targetBlock.getBoundingClientRect();
       const offset = event.clientY - bounding.top;
+      const isBottomHalf = offset > bounding.height / 2;
 
-      if (offset > bounding.height / 2) {
+      if (targetBlock === this.draggedElement) {
+        // Курсор над самим draggedElement — сдвигаем его в нужную сторону
+        if (isBottomHalf) {
+          const next = this.draggedElement.nextSibling;
+          if (next !== null) {
+            // Сдвигаем блок вниз на позицию следующего
+            container.insertBefore(this.draggedElement, next.nextSibling);
+          }
+        } else {
+          const prev = this.draggedElement.previousSibling;
+          if (prev !== null) {
+            // Сдвигаем блок вверх на позицию предыдущего
+            container.insertBefore(this.draggedElement, prev);
+          }
+        }
+        return;
+      }
+
+      // Курсор над другим блоком — обычная вставка
+      if (isBottomHalf) {
         const nextSibling = targetBlock.nextSibling;
         if (nextSibling !== this.draggedElement) {
           container.insertBefore(this.draggedElement, nextSibling);
