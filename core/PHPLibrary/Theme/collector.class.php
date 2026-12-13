@@ -431,6 +431,9 @@ final class Collector
       $fileContent = file_get_contents($filePath);
       $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
 
+      $fileContent = self::assemblyTemplatesVariablesIncludes($theme, $fileContent, $themeVariables);
+      $fileContent = self::assemblyTemplatesIncludes($theme, $fileContent, $themeVariables);
+
       return self::assembly($fileContent, $themeVariables);
     }
 
@@ -507,7 +510,7 @@ final class Collector
         $fileContent = file_get_contents($fullPath);
         $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
         $fileContent = self::assembly($fileContent, $variables);
-        $fileContent = self::assemblyTemplatesVariablesIncludes($theme, $fileContent, $themeVariables);
+        $fileContent = self::assemblyTemplatesVariablesIncludes($theme, $fileContent, $variables);
         $fileContent = self::assemblyTemplatesIncludes(
           $theme,
           $fileContent,
