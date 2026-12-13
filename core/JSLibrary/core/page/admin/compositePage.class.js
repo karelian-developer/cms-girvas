@@ -465,32 +465,25 @@ export class PageCompositePage {
     }
 
     this._dragoverHandler = (event) => {
-      console.log('dragover fired, target:', event.target);
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      if (!this.draggedElement) {
-        console.log('dragover: draggedElement is null');
-        return;
-      }
+      if (!this.draggedElement) return;
 
       const targetBlock = event.target.closest('.composite-page__block');
-      console.log('dragover: targetBlock =', targetBlock, 'draggedElement =', this.draggedElement);
-
       if (!targetBlock || targetBlock === this.draggedElement) return;
 
       const bounding = targetBlock.getBoundingClientRect();
       const offset = event.clientY - bounding.top;
-      console.log('dragover: offset =', offset, 'height =', bounding.height);
 
       if (offset > bounding.height / 2) {
-        console.log('dragover: insertAfter');
         container.insertBefore(this.draggedElement, targetBlock.nextSibling);
       } else {
-        console.log('dragover: insertBefore');
         container.insertBefore(this.draggedElement, targetBlock);
       }
     };
+
+    container.addEventListener('dragover', this._dragoverHandler);  // ← ВОТ ЭТА СТРОКА ОТСУТСТВОВАЛА
   }
 
   /**
