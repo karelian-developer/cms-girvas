@@ -45,6 +45,7 @@ final class Collector
   private const TEMPLATE_LOGIC_IFNOT_PATTERN = '/\{\?IFNOT:([A-Z0-9_]+)\?\}(.*?)\{\?ENDIF\?\}/isu';
   private const TEMPLATE_LOGIC_IFNOT_ELSE_PATTERN = '/\{\?IFNOT:([A-Z0-9_]+)\?\}(.*?)\{\?ELSE\?\}(.*?)\{\?ENDIF\?\}/isu';
   private const TEMPLATE_TAG_TPL_INCLUDE_PATTERN = '/\{TPL\:([a-zA-Z0-9_\-\/\.]+)\}/';
+  private const TEMPLATE_TAG_TPL_VAR_INCLUDE_PATTERN = '/\{TPLVAR:([a-zA-Z0-9_\-\/\.]+)((?:\s*\|\s*[a-zA-Z0-9_]+\s*=\s*(?:\{[^{}]*\}|[^\|\r\n}])*)*)\s*\}/u';
   private Theme $theme;
   
   /**
@@ -503,10 +504,164 @@ final class Collector
         $fileContent = file_get_contents($fullPath);
         $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
         $fileContent = self::assembly($fileContent, $variables);
+        $fileContent = self::assemblyTemplatesVariablesIncludes($theme, $fileContent, $themeVariables);
         $fileContent = self::assemblyTemplatesIncludes(
           $theme,
           $fileContent,
           $variables,
+          array_merge($visited, [$fullPath]),
+          $depth + 1
+        );
+
+        return $fileContent;
+      },
+      $themeString
+    );
+  }
+
+  /**
+   * Разбирает строку параметров вида "|KEY=VAL|KEY2={X}"
+   * с поддержкой переносов строк и вложенных {..} в значениях.
+   *
+   * @param string $raw
+   * @return array<string,string>
+   */
+  private static function parseTplVarParameters(string $raw): array
+  {
+    $params = [];
+    $raw = trim($raw);
+    if ($raw === '') {
+      return $params;
+    }
+
+    // Разделитель | только вне фигурных скобок
+    $parts = [];
+    $buffer = '';
+    $depth = 0;
+    $length = strlen($raw);
+
+    for ($i = 0; $i < $length; $i++) {
+      $ch = $raw[$i];
+      if ($ch === '{') {
+        $depth++;
+        $buffer .= $ch;
+        continue;
+      }
+      if ($ch === '}') {
+        $depth = max(0, $depth - 1);
+        $buffer .= $ch;
+        continue;
+      }
+      if ($ch === '|' && $depth === 0) {
+        $parts[] = $buffer;
+        $buffer = '';
+        continue;
+      }
+      $buffer .= $ch;
+    }
+    if ($buffer !== '') {
+      $parts[] = $buffer;
+    }
+
+    foreach ($parts as $part) {
+      $part = trim($part);
+      if ($part === '' || !str_contains($part, '=')) {
+        continue;
+      }
+      [$name, $value] = explode('=', $part, 2);
+      $name  = trim($name);
+      $value = trim($value);
+      if ($name === '' || !preg_match('/^[a-zA-Z0-9_]+$/', $name)) {
+        continue;
+      }
+      $params[$name] = $value;
+    }
+
+    return $params;
+  }
+
+  /**
+   * Сборка TPL-файла с параметрами.
+   *
+   * Синтаксис:
+   *   {TPLVAR:path/to.tpl|KEY=VAL|KEY2={NESTED}}
+   *   Многострочно — переносы строк допустимы, значения тримятся.
+   *
+   * @param Theme  $theme
+   * @param string $themeString
+   * @param array  $variables
+   * @param array  $visited
+   * @param int    $depth
+   * @return string
+   */
+  public static function assemblyTemplatesVariablesIncludes(
+    Theme $theme,
+    string $themeString,
+    array $variables = [],
+    array $visited = [],
+    int $depth = 0
+  ): string {
+    if ($themeString === '' || $depth > 10) {
+        return $themeString;
+    }
+
+    return preg_replace_callback(
+      self::TEMPLATE_TAG_TPL_VAR_INCLUDE_PATTERN,
+      function ($m) use ($theme, $variables, $visited, $depth) {
+        $relativePath = $m[1];
+        $params = self::parseTplVarParameters($m[2] ?? '');
+
+        // Дополняем общими переменными (значения параметров тега приоритетнее)
+        $merged = array_merge($variables, $params);
+
+        $normalizedPath = str_replace(['\\', '..'], ['/', ''], $relativePath);
+        $normalizedPath = ltrim($normalizedPath, '/');
+        $fullPath = $theme->getPath() . '/' . $normalizedPath;
+
+        if (in_array($fullPath, $visited, true)) {
+          return '';
+        }
+
+        if (!file_exists($fullPath)) {
+          $document = new DOMDocument();
+          $containerElement = $document->createElement('div');
+          $containerElement->setAttribute(
+            'style',
+            'background-color: pink; border: 1px solid red; color: red; padding: 10px 20px; font-size: 14px;'
+          );
+          $containerElement->appendChild(
+            $document->createElement('span', 'Template variable include is not exists: ' . $normalizedPath)
+          );
+          $document->appendChild($containerElement);
+          return $document->saveHTML();
+        }
+
+        $fileContent = file_get_contents($fullPath);
+        $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
+
+        // ВАЖНО: подставляем параметры через strtr — только литеральные {KEY}.
+        // Вложенные {TPL:...}, {CMS_VERSION} и т.п. остаются нетронутыми
+        // и будут обработаны на следующих этапах конвейера.
+        if (!empty($merged)) {
+          $replacements = [];
+          foreach ($merged as $name => $value) {
+            $replacements['{' . $name . '}'] = (string) $value;
+          }
+          $fileContent = strtr($fileContent, $replacements);
+        }
+
+        // Рекурсивно обрабатываем вложенные TPLVAR/TPL, сохраняя пост-обработку
+        $fileContent = self::assemblyTemplatesVariablesIncludes(
+          $theme,
+          $fileContent,
+          $merged,
+          array_merge($visited, [$fullPath]),
+          $depth + 1
+        );
+        $fileContent = self::assemblyTemplatesIncludes(
+          $theme,
+          $fileContent,
+          $merged,
           array_merge($visited, [$fullPath]),
           $depth + 1
         );
