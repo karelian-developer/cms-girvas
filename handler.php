@@ -206,6 +206,14 @@ if (defined('IS_NOT_HACKED')) {
       $APIFilePath = CMS_ROOT_DIRECTORY . '/api/contentBlocks.api.php';
       include_once $APIFilePath;
     }
+  } else if ($CMSURLPathes[1] === 'compositePage' && $CMSCore::coreRESTCookieExists()) {
+    $CMSCoreRESTCookie = $CMSCore::getCoreRESTCookie();
+    $clientIP = $CMSClient->getIPAddress();
+
+    if ($CMSCore::coreRESTCookieIsValid($CMSCoreRESTCookie, $clientIP)) {
+      $APIFilePath = CMS_ROOT_DIRECTORY . '/api/compositePage.api.php';
+      include_once $APIFilePath;
+    }
   } else if ($CMSURLPathes[1] === 'settings' && $CMSCore::coreRESTCookieExists()) {
     $CMSCoreRESTCookie = $CMSCore::getCoreRESTCookie();
     $clientIP = $CMSClient->getIPAddress();
