@@ -480,6 +480,14 @@ export class PageCompositePage {
     const container = document.querySelector('[data-element="blocks-container"]');
     if (container === null) return;
 
+    container.addEventListener('drop', (event) => {
+      event.preventDefault();
+      // Порядок уже сформирован в dragover, просто сохраняем
+      if (this.draggedElement) {
+        this.saveBlocksOrder();
+      }
+    });
+
     if (this._dragoverHandler) {
       container.removeEventListener('dragover', this._dragoverHandler);
     }
