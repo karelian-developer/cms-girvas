@@ -350,7 +350,6 @@ export class PageCompositePage {
       blockElement.classList.remove('composite-page__block_dragging');
       blockElement.style.opacity = '1';
       this.draggedElement = null;
-      this.saveBlocksOrder();
     });
   }
 
@@ -406,7 +405,6 @@ export class PageCompositePage {
         blockElement.classList.remove('composite-page__block_dragging');
         blockElement.style.opacity = '1';
         this.draggedElement = null;
-        this.saveBlocksOrder();
       });
     }
 
@@ -501,46 +499,35 @@ export class PageCompositePage {
 
       if (!this.draggedElement) return;
 
-      const targetBlock = event.target.closest('.composite-page__block');
-      if (!targetBlock) return;
+      // Все блоки, кроме тащимого
+      const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
+        .filter((b) => b !== this.draggedElement);
 
-      const bounding = targetBlock.getBoundingClientRect();
-      const offset = event.clientY - bounding.top;
-      const isBottomHalf = offset > bounding.height / 2;
+      // Находим первый блок, середина которого ниже курсора
+      let insertBeforeElement = null;
 
-      if (targetBlock === this.draggedElement) {
-        // Курсор над самим draggedElement — сдвигаем его в нужную сторону
-        if (isBottomHalf) {
-          const next = this.draggedElement.nextSibling;
-          if (next !== null) {
-            // Сдвигаем блок вниз на позицию следующего
-            container.insertBefore(this.draggedElement, next.nextSibling);
-          }
-        } else {
-          const prev = this.draggedElement.previousSibling;
-          if (prev !== null) {
-            // Сдвигаем блок вверх на позицию предыдущего
-            container.insertBefore(this.draggedElement, prev);
-          }
+      for (const block of blocks) {
+        const rect = block.getBoundingClientRect();
+        const blockMiddle = rect.top + rect.height / 2;
+
+        if (event.clientY < blockMiddle) {
+          insertBeforeElement = block;
+          break;
         }
-        return;
       }
 
-      // Курсор над другим блоком — обычная вставка
-      if (isBottomHalf) {
-        const nextSibling = targetBlock.nextSibling;
-        if (nextSibling !== this.draggedElement) {
-          container.insertBefore(this.draggedElement, nextSibling);
+      if (insertBeforeElement === null) {
+        // Курсор ниже всех блоков — вставляем в конец
+        if (container.lastElementChild !== this.draggedElement) {
+          container.appendChild(this.draggedElement);
         }
       } else {
-        if (targetBlock.previousSibling !== this.draggedElement) {
-          container.insertBefore(this.draggedElement, targetBlock);
+        // Вставляем перед найденным блоком
+        if (insertBeforeElement.previousSibling !== this.draggedElement) {
+          container.insertBefore(this.draggedElement, insertBeforeElement);
         }
       }
     };
-
-    container.addEventListener('dragover', this._dragoverHandler);  // ← ВОТ ЭТА СТРОКА ОТСУТСТВОВАЛА
-  }
 
   /**
    * Сохранить порядок блоков
