@@ -174,26 +174,35 @@ export class PageCompositePage {
       handle.addEventListener('dragstart', (event) => {
         this.draggedElement = blockElement;
 
-        // ВАЖНО: запоминаем высоту ДО того, как скрыть блок
-        const blockHeight = blockElement.offsetHeight;
-
-        // Создаем плейсхолдер (пунктирную рамку)
+        // 1. Создаем плейсхолдер (он займет место в потоке)
         this._placeholder = document.createElement('div');
         this._placeholder.className = 'composite-page__placeholder';
         
-        // Стили для плейсхолдера
-        this._placeholder.style.height = blockHeight + 'px';
+        // Копируем высоту и отступы от блока
+        const rect = blockElement.getBoundingClientRect();
+        this._placeholder.style.height = rect.height + 'px';
+        this._placeholder.style.marginTop = window.getComputedStyle(blockElement).marginTop;
+        this._placeholder.style.marginBottom = window.getComputedStyle(blockElement).marginBottom;
+        
+        // Стили плейсхолдера
         this._placeholder.style.border = '2px dashed var(--color-brand-primary, #007bff)';
         this._placeholder.style.borderRadius = '8px';
-        this._placeholder.style.margin = '8px 0';
         this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
-        this._placeholder.style.pointerEvents = 'none'; // Важно! Чтобы плейсхолдер не перехватывал события мыши
+        this._placeholder.style.pointerEvents = 'none';
+        this._placeholder.style.boxSizing = 'border-box';
 
-        // Вставляем плейсхолдер на место блока
+        // 2. Вставляем плейсхолдер на место блока
         blockElement.parentNode.insertBefore(this._placeholder, blockElement);
 
-        // ТОЛЬКО ТЕПЕРЬ скрываем блок. Он будет «висеть» на курсоре невидимым.
-        blockElement.style.display = 'none';
+        // 3. "Вырываем" сам блок из потока, чтобы он не занимал места и не двигал соседей
+        // Мы делаем его absolute, но он остается в DOM, поэтому drag не сломается
+        blockElement.style.position = 'absolute';
+        blockElement.style.width = rect.width + 'px';
+        blockElement.style.opacity = '0.4';
+        blockElement.style.zIndex = '1000';
+        // Смещаем его далеко за экран, чтобы он не перекрывал плейсхолдер
+        blockElement.style.top = '-9999px'; 
+        blockElement.style.left = '-9999px';
 
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
@@ -355,26 +364,35 @@ export class PageCompositePage {
     handle.addEventListener('dragstart', (event) => {
       this.draggedElement = blockElement;
 
-      // ВАЖНО: запоминаем высоту ДО того, как скрыть блок
-      const blockHeight = blockElement.offsetHeight;
-
-      // Создаем плейсхолдер (пунктирную рамку)
+      // 1. Создаем плейсхолдер (он займет место в потоке)
       this._placeholder = document.createElement('div');
       this._placeholder.className = 'composite-page__placeholder';
       
-      // Стили для плейсхолдера
-      this._placeholder.style.height = blockHeight + 'px';
+      // Копируем высоту и отступы от блока
+      const rect = blockElement.getBoundingClientRect();
+      this._placeholder.style.height = rect.height + 'px';
+      this._placeholder.style.marginTop = window.getComputedStyle(blockElement).marginTop;
+      this._placeholder.style.marginBottom = window.getComputedStyle(blockElement).marginBottom;
+      
+      // Стили плейсхолдера
       this._placeholder.style.border = '2px dashed var(--color-brand-primary, #007bff)';
       this._placeholder.style.borderRadius = '8px';
-      this._placeholder.style.margin = '8px 0';
       this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
-      this._placeholder.style.pointerEvents = 'none'; // Важно! Чтобы плейсхолдер не перехватывал события мыши
+      this._placeholder.style.pointerEvents = 'none';
+      this._placeholder.style.boxSizing = 'border-box';
 
-      // Вставляем плейсхолдер на место блока
+      // 2. Вставляем плейсхолдер на место блока
       blockElement.parentNode.insertBefore(this._placeholder, blockElement);
 
-      // ТОЛЬКО ТЕПЕРЬ скрываем блок. Он будет «висеть» на курсоре невидимым.
-      blockElement.style.display = 'none';
+      // 3. "Вырываем" сам блок из потока, чтобы он не занимал места и не двигал соседей
+      // Мы делаем его absolute, но он остается в DOM, поэтому drag не сломается
+      blockElement.style.position = 'absolute';
+      blockElement.style.width = rect.width + 'px';
+      blockElement.style.opacity = '0.4';
+      blockElement.style.zIndex = '1000';
+      // Смещаем его далеко за экран, чтобы он не перекрывал плейсхолдер
+      blockElement.style.top = '-9999px'; 
+      blockElement.style.left = '-9999px';
 
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
@@ -466,25 +484,25 @@ export class PageCompositePage {
 
     const container = document.querySelector('[data-element="blocks-container"]');
 
-    // Возвращаем видимость блоку
-    this.draggedElement.style.display = '';
+    // Возвращаем стили блоку обратно
+    this.draggedElement.style.position = '';
+    this.draggedElement.style.width = '';
     this.draggedElement.style.opacity = '';
-    this.draggedElement.classList.remove('composite-page__block_dragging');
+    this.draggedElement.style.zIndex = '';
+    this.draggedElement.style.top = '';
+    this.draggedElement.style.left = '';
 
-    // Ставим блок на место плейсхолдера (если он есть)
+    // Ставим на место плейсхолдера
     if (this._placeholder && this._placeholder.parentNode) {
       container.insertBefore(this.draggedElement, this._placeholder);
       this._placeholder.remove();
     } else {
-      // Если плейсхолдера нет — ставим в конец
       container.appendChild(this.draggedElement);
     }
 
-    // Очищаем ссылки
     this._placeholder = null;
     this.draggedElement = null;
 
-    // Сохраняем порядок на сервере
     this.saveBlocksOrder();
   }
 
@@ -534,19 +552,17 @@ export class PageCompositePage {
     });
   }
 
-    /**
+  /**
    * Инициализация drag-and-drop сортировки блоков
    */
-  initDragAndDrop() {
+    initDragAndDrop() {
     const container = document.querySelector('[data-element="blocks-container"]');
     if (container === null) return;
 
-    // Отключаем стандартное поведение браузера при drop
     container.addEventListener('drop', (event) => {
       event.preventDefault();
     });
 
-    // Удаляем старый обработчик, если он был (защита от дублирования)
     if (this._dragoverHandler) {
       container.removeEventListener('dragover', this._dragoverHandler);
     }
@@ -555,38 +571,33 @@ export class PageCompositePage {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      // Если нет перетаскиваемого элемента или плейсхолдера — выходим
       if (!this.draggedElement || !this._placeholder) return;
 
       const clientY = event.clientY;
 
-      // Получаем все блоки, КРОМЕ перетаскиваемого
+      // Берем все блоки, КРОМЕ вырванного из потока
       const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
         .filter((b) => b !== this.draggedElement);
 
       let insertBeforeElement = null;
 
-      // Ищем блок, перед которым нужно вставить плейсхолдер
       for (const block of blocks) {
         const rect = block.getBoundingClientRect();
-        
-        // Порог 50% — стандарт для drag and drop.
-        // Если курсор выше середины блока — вставляем перед ним.
         const middleY = rect.top + rect.height / 2;
 
+        // Если курсор выше середины блока
         if (clientY < middleY) {
           insertBeforeElement = block;
           break;
         }
       }
 
-      // Двигаем плейсхолдер (НЕ сам блок!)
+      // Двигаем плейсхолдер
       if (insertBeforeElement !== null) {
         if (insertBeforeElement.previousSibling !== this._placeholder) {
           container.insertBefore(this._placeholder, insertBeforeElement);
         }
       } else {
-        // Если курсор ниже всех блоков — плейсхолдер в конец
         if (container.lastElementChild !== this._placeholder) {
           container.appendChild(this._placeholder);
         }
