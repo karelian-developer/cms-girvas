@@ -134,14 +134,11 @@ class PageCompositePage implements InterfacePage
   {
     $pageName = $this->CMSCore->urlp->getPath(1);
 
-    // Если пути нет (главная страница), ищем сборную, назначенную стартовой
+    // Если это главная страница (путь пустой) — ищем isHomePage
     if ($pageName === null || $pageName === '') {
-      if (class_exists('\core\PHPLibrary\CompositePages')) {
-        $homePage = \core\PHPLibrary\CompositePages::getHomePage($this->CMSCore);
-        if ($homePage !== null) {
-          $homePage->initData(['id']); // Подгружаем ID
-          $this->targetObject = $homePage;
-        }
+      $homePage = \core\PHPLibrary\CompositePages::getHomePage($this->CMSCore);
+      if ($homePage !== null) {
+        $this->targetObject = $homePage;
       }
       return;
     }

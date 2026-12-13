@@ -330,20 +330,6 @@ final class SystemCore implements CoreInterface
   {
     $CMSTheme = $this->theme;
 
-    if ($dir === '' || $dir === null || $dir === '/') {
-      $homePage = \core\PHPLibrary\CompositePages::getHomePage($this);
-        
-      if ($homePage !== null && $homePage->isPublished()) {
-        $this->pageDirArray = ['composite', 'home'];
-        
-        $this->page = new \core\PHPLibrary\Page\PageComposite($this, new Page($this));
-        
-        // Записываем в массив (так требует архитектура ядра)
-        $this->pageDirArray = ['composite' => &$this->page];
-        return true;
-      }
-    }
-
     $dir = $dir === '' ? 'index' : $dir;
     $dir = rtrim($dir, '/');
     
@@ -396,6 +382,19 @@ final class SystemCore implements CoreInterface
         break;
       }
     }
+
+    if ($pageDirFirstElement === 'index') {
+      $homePage = \core\PHPLibrary\CompositePages::getHomePage($this);
+      
+      if ($homePage !== null) {
+        require_once CMS_ROOT_DIRECTORY . '/core/PHPLibrary/Page/composite.class.php';
+        
+        $this->page = new \core\PHPLibrary\Page\PageComposite($this, new Page($this));
+        $this->pageDirArray = ['composite' => &$this->page];
+        return true;
+      }
+    }
+    // ============================================================
 
     if (empty($currentDirFinalArray)) {
       $currentDirFinalArray['oh_shit'] = 'karelia_forever';
