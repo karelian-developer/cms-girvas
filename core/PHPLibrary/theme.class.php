@@ -1243,6 +1243,13 @@ final class Theme implements ThemeInterface
       }
       unset($property);
 
+      // Внедрение TPL-шаблонов с переменными
+      $this->core->assembled = ThemeCollector::assemblyTemplatesVariablesIncludes(
+        $this,
+        $this->core->assembled,
+        $themeVariablesArray
+      );
+
       // Внедрение TPL-шаблонов
       $this->core->assembled = ThemeCollector::assemblyTemplatesIncludes(
         $this,

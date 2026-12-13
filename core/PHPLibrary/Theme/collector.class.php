@@ -430,9 +430,7 @@ final class Collector
     if (file_exists($filePath)) {
       $fileContent = file_get_contents($filePath);
       $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
-      error_log('BEFORE TPLVAR: ' . (str_contains($fileContent, '{TPLVAR:') ? 'HAS TPLVAR' : 'NO TPLVAR'));
       $fileContent = self::assemblyTemplatesVariablesIncludes($theme, $fileContent, $themeVariables);
-      error_log('AFTER TPLVAR: ' . (str_contains($fileContent, '{TPLVAR:') ? 'STILL HAS TPLVAR' : 'REPLACED'));
       $fileContent = self::assemblyTemplatesIncludes($theme, $fileContent, $themeVariables);
 
       return self::assembly($fileContent, $themeVariables);
