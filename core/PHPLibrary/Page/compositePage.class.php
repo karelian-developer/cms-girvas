@@ -132,12 +132,24 @@ class PageCompositePage implements InterfacePage
    */
   private function initTargetObject() : void
   {
-    if ($this->CMSCore->urlp->getPath(1) !== null) {
-      $pageName = urldecode($this->CMSCore->urlp->getPath(1));
+    $pageName = $this->CMSCore->urlp->getPath(1);
 
-      if (CompositePageEntity::existsByName($this->CMSCore, $pageName)) {
-        $this->targetObject = CompositePageEntity::getByName($this->CMSCore, $pageName);
+    // Если пути нет (главная страница), ищем сборную, назначенную стартовой
+    if ($pageName === null || $pageName === '') {
+      if (class_exists('\core\PHPLibrary\CompositePages')) {
+        $homePage = \core\PHPLibrary\CompositePages::getHomePage($this->CMSCore);
+        if ($homePage !== null) {
+          $homePage->initData(['id']); // Подгружаем ID
+          $this->targetObject = $homePage;
+        }
       }
+      return;
+    }
+
+    $pageName = urldecode($pageName);
+
+    if (CompositePageEntity::existsByName($this->CMSCore, $pageName)) {
+      $this->targetObject = CompositePageEntity::getByName($this->CMSCore, $pageName);
     }
   }
 

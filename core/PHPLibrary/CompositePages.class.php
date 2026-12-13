@@ -168,4 +168,37 @@ final class CompositePages
     $result = $databaseQuery->fetch(\PDO::FETCH_ASSOC);
     return $result ? (int) $result['count'] : 0;
   }
+
+  /**
+   * Получить сборную страницу, назначенную стартовой
+   */
+  public static function getHomePage(CMSCore $CMSCore) : ?CompositePage
+  {
+    $CMSConfigurator = $CMSCore->configurator;
+    $CMSConfigDatabase = $CMSConfigurator->get('database');
+
+    $queryBuilder = new DatabaseQueryBuilder($CMSCore, $CMSConfigDatabase['dms']);
+    $queryBuilder->setStatementSelect();
+    $queryBuilder->statement->addSelections(['id']);
+    $queryBuilder->statement->setClauseFrom();
+    $queryBuilder->statement->clauseFrom->addTable('composite_pages');
+    $queryBuilder->statement->clauseFrom->assembly();
+    $queryBuilder->statement->setClauseWhere();
+    
+    // Ищем страницу, где metadata->>'isHomePage' = true (или 1)
+    $queryBuilder->statement->clauseWhere->addCondition(
+      $queryBuilder->dialect->jsonExtractBoolean('metadata', 'isHomePage')
+    );
+    
+    $queryBuilder->statement->clauseWhere->assembly();
+    $queryBuilder->statement->setClauseLimit(1);
+    $queryBuilder->statement->assembly();
+
+    $databaseConnection = $CMSCore->databaseConnector->database->connection;
+    $databaseQuery = $databaseConnection->prepare($queryBuilder->statement->assembled);
+    $databaseQuery->execute();
+
+    $result = $databaseQuery->fetch(\PDO::FETCH_ASSOC);
+    return $result ? new CompositePage($CMSCore, (int) $result['id']) : null;
+  }
 }
