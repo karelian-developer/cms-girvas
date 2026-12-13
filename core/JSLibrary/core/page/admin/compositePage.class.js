@@ -148,6 +148,7 @@ export class PageCompositePage {
 
       this.initButtons(localeData, elementForm);
       this.initBlocksManagement(localeData);
+      this.initDragAndDrop();
 
       if (this.compositePageID !== null && this.statusCode !== 404) {
         this.loadCompositePage();
@@ -364,6 +365,27 @@ export class PageCompositePage {
       </div>
     `;
 
+    const handle = blockElement.querySelector('.composite-page__block-drag-handle');
+    if (handle !== null) {
+      handle.setAttribute('draggable', 'true');
+
+      handle.addEventListener('dragstart', (event) => {
+        this.draggedElement = blockElement;
+        blockElement.classList.add('composite-page__block_dragging');
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+        setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
+        console.log('dragstart OK for block', blockElement.dataset.blockId);
+      });
+
+      handle.addEventListener('dragend', () => {
+        blockElement.classList.remove('composite-page__block_dragging');
+        blockElement.style.opacity = '1';
+        this.draggedElement = null;
+        this.saveBlocksOrder();
+      });
+    }
+
     blockElement.querySelector('[data-action="save-block"]').addEventListener('click', (event) => {
       event.preventDefault();
       this.saveBlock(block.id, blockElement);
@@ -437,7 +459,6 @@ export class PageCompositePage {
     const container = document.querySelector('[data-element="blocks-container"]');
     if (container === null) return;
 
-    // Снимаем старый обработчик, если был
     if (this._dragoverHandler) {
       container.removeEventListener('dragover', this._dragoverHandler);
     }
@@ -446,10 +467,10 @@ export class PageCompositePage {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      if (this.draggedElement === null) return;
+      if (!this.draggedElement) return;
 
       const targetBlock = event.target.closest('.composite-page__block');
-      if (targetBlock === null || targetBlock === this.draggedElement) return;
+      if (!targetBlock || targetBlock === this.draggedElement) return;
 
       const bounding = targetBlock.getBoundingClientRect();
       const offset = event.clientY - bounding.top;
@@ -462,10 +483,6 @@ export class PageCompositePage {
     };
 
     container.addEventListener('dragover', this._dragoverHandler);
-
-    container.querySelectorAll('.composite-page__block').forEach((blockElement) => {
-      this.initBlockDrag(blockElement);
-    });
   }
 
   /**
