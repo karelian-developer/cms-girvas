@@ -505,13 +505,11 @@ export class PageCompositePage {
       const offset = event.clientY - bounding.top;
 
       if (offset > bounding.height / 2) {
-        // Вставляем после targetBlock
         const nextSibling = targetBlock.nextSibling;
         if (nextSibling !== this.draggedElement) {
           container.insertBefore(this.draggedElement, nextSibling);
         }
       } else {
-        // Вставляем перед targetBlock
         if (targetBlock.previousSibling !== this.draggedElement) {
           container.insertBefore(this.draggedElement, targetBlock);
         }
