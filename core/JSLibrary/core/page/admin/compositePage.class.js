@@ -179,12 +179,21 @@ export class PageCompositePage {
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
         setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
+
+        const container = document.querySelector('[data-element="blocks-container"]');
+        this._blocksRects = Array.from(container.querySelectorAll('.composite-page__block'))
+          .filter((b) => b !== blockElement)
+          .map((b) => ({
+            element: b,
+            rect: b.getBoundingClientRect()
+          }));
       });
 
       handle.addEventListener('dragend', () => {
         blockElement.classList.remove('composite-page__block_dragging');
         blockElement.style.opacity = '1';
         this.draggedElement = null;
+        this._blocksRects = null;
       });
     });
   }
@@ -344,12 +353,21 @@ export class PageCompositePage {
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
       setTimeout(() => { blockElement.style.opacity = '0.4'; }, 0);
+
+      const container = document.querySelector('[data-element="blocks-container"]');
+      this._blocksRects = Array.from(container.querySelectorAll('.composite-page__block'))
+        .filter((b) => b !== blockElement)
+        .map((b) => ({
+          element: b,
+          rect: b.getBoundingClientRect()
+        }));
     });
 
     handle.addEventListener('dragend', () => {
       blockElement.classList.remove('composite-page__block_dragging');
       blockElement.style.opacity = '1';
       this.draggedElement = null;
+      this._blocksRects = null;
     });
   }
 
@@ -405,6 +423,7 @@ export class PageCompositePage {
         blockElement.classList.remove('composite-page__block_dragging');
         blockElement.style.opacity = '1';
         this.draggedElement = null;
+        this._blocksRects = null;
       });
     }
 
@@ -483,9 +502,10 @@ export class PageCompositePage {
 
     container.addEventListener('drop', (event) => {
       event.preventDefault();
-      // Порядок уже сформирован в dragover, просто сохраняем
       if (this.draggedElement) {
         this.saveBlocksOrder();
+        this.draggedElement = null;
+        this._blocksRects = null;
       }
     });
 
@@ -497,44 +517,45 @@ export class PageCompositePage {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      if (!this.draggedElement) return;
+      if (!this.draggedElement || !this._blocksRects) return;
 
-      const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
-        .filter((b) => b !== this.draggedElement);
+      const clientY = event.clientY;
 
-      // Собираем «границы» — середины блоков и зазоры между ними
-      const positions = [];
-      blocks.forEach((block, index) => {
-        const rect = block.getBoundingClientRect();
-        positions.push({
-          block,
-          index,
-          top: rect.top,
-          bottom: rect.bottom,
-          middle: rect.top + rect.height / 2
-        });
-      });
-
-      // Находим ближайшую границу к курсору
+      // Находим первый блок, ВЕРХНЯЯ граница которого ниже курсора
+      // То есть курсор "коснулся" верхней границы → вставляем перед этим блоком
       let insertBeforeElement = null;
-      let insertAfterElement = null;
 
-      for (const pos of positions) {
-        if (event.clientY < pos.middle) {
-          insertBeforeElement = pos.block;
+      for (const item of this._blocksRects) {
+        if (clientY < item.rect.bottom) {
+          // Курсор выше нижней границы блока
+          // Проверяем, выше ли он верхней границы (в зазоре или над блоком)
+          // или внутри блока
+          if (clientY < item.rect.top) {
+            // Курсор в зазоре выше блока → вставляем перед ним
+            insertBeforeElement = item.element;
+          } else {
+            // Курсор внутри блока
+            // Ближайшая граница: верхняя или нижняя?
+            const distTop = clientY - item.rect.top;
+            const distBottom = item.rect.bottom - clientY;
+
+            if (distTop <= distBottom) {
+              // Ближе к верхней границе → вставляем перед блоком
+              insertBeforeElement = item.element;
+            } else {
+              // Ближе к нижней границе → вставляем после блока
+              // "После" = перед следующим блоком
+              const index = this._blocksRects.indexOf(item);
+              insertBeforeElement = this._blocksRects[index + 1]?.element ?? null;
+            }
+          }
           break;
-        } else {
-          insertAfterElement = pos.block;
         }
       }
 
       if (insertBeforeElement !== null) {
         if (insertBeforeElement.previousSibling !== this.draggedElement) {
           container.insertBefore(this.draggedElement, insertBeforeElement);
-        }
-      } else if (insertAfterElement !== null) {
-        if (insertAfterElement.nextSibling !== this.draggedElement) {
-          container.insertBefore(this.draggedElement, insertAfterElement.nextSibling);
         }
       } else {
         if (container.lastElementChild !== this.draggedElement) {
