@@ -508,7 +508,7 @@ export class PageCompositePage {
 
       for (const block of blocks) {
         const rect = block.getBoundingClientRect();
-        const blockMiddle = rect.top + rect.height * 0.2;
+        const blockMiddle = rect.top + rect.height;
 
         if (event.clientY < blockMiddle) {
           insertBeforeElement = block;
