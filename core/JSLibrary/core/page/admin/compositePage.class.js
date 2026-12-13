@@ -517,38 +517,23 @@ export class PageCompositePage {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      if (!this.draggedElement || !this._blocksRects) return;
+      if (!this.draggedElement) return;
 
       const clientY = event.clientY;
 
-      // Находим первый блок, ВЕРХНЯЯ граница которого ниже курсора
-      // То есть курсор "коснулся" верхней границы → вставляем перед этим блоком
+      // Актуальные блоки (без draggedElement)
+      const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
+        .filter((b) => b !== this.draggedElement);
+
+      // Находим блок, перед которым нужно вставить
       let insertBeforeElement = null;
 
-      for (const item of this._blocksRects) {
-        if (clientY < item.rect.bottom) {
-          // Курсор выше нижней границы блока
-          // Проверяем, выше ли он верхней границы (в зазоре или над блоком)
-          // или внутри блока
-          if (clientY < item.rect.top) {
-            // Курсор в зазоре выше блока → вставляем перед ним
-            insertBeforeElement = item.element;
-          } else {
-            // Курсор внутри блока
-            // Ближайшая граница: верхняя или нижняя?
-            const distTop = clientY - item.rect.top;
-            const distBottom = item.rect.bottom - clientY;
+      for (const block of blocks) {
+        const rect = block.getBoundingClientRect();
+        const middleY = rect.top + rect.height / 2;
 
-            if (distTop <= distBottom) {
-              // Ближе к верхней границе → вставляем перед блоком
-              insertBeforeElement = item.element;
-            } else {
-              // Ближе к нижней границе → вставляем после блока
-              // "После" = перед следующим блоком
-              const index = this._blocksRects.indexOf(item);
-              insertBeforeElement = this._blocksRects[index + 1]?.element ?? null;
-            }
-          }
+        if (clientY < middleY) {
+          insertBeforeElement = block;
           break;
         }
       }
