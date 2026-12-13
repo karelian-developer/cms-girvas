@@ -175,8 +175,6 @@ export class PageCompositePage {
         console.log('dragstart, block:', blockElement.dataset.blockId);
 
         this.draggedElement = blockElement;
-        blockElement.classList.add('composite-page__block_dragging');
-        blockElement.style.display = 'none';
 
         this._placeholder = document.createElement('div');
         this._placeholder.className = 'composite-page__placeholder';
@@ -187,6 +185,9 @@ export class PageCompositePage {
         this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
 
         blockElement.parentNode.insertBefore(this._placeholder, blockElement);
+
+        blockElement.classList.add('composite-page__block_dragging');
+        blockElement.style.display = 'none';
 
         event.dataTransfer.effectAllowed = 'move';
         event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
@@ -203,16 +204,7 @@ export class PageCompositePage {
       });
 
       handle.addEventListener('dragend', () => {
-        if (this._placeholder && this._placeholder.parentNode) {
-          // Если drop не сработал — вставляем блок обратно на место плейсхолдера
-          container.insertBefore(blockElement, this._placeholder);
-          this._placeholder.remove();
-          this._placeholder = null;
-        }
-        blockElement.style.display = '';
-        blockElement.classList.remove('composite-page__block_dragging');
-        this.draggedElement = null;
-        this._blocksRects = null;
+        this.finishDrag();
       });
     });
   }
@@ -396,16 +388,7 @@ export class PageCompositePage {
     });
 
     handle.addEventListener('dragend', () => {
-      if (this._placeholder && this._placeholder.parentNode) {
-        // Если drop не сработал — вставляем блок обратно на место плейсхолдера
-        container.insertBefore(blockElement, this._placeholder);
-        this._placeholder.remove();
-        this._placeholder = null;
-      }
-      blockElement.style.display = '';
-      blockElement.classList.remove('composite-page__block_dragging');
-      this.draggedElement = null;
-      this._blocksRects = null;
+      this.finishDrag();
     });
   }
 
@@ -458,16 +441,7 @@ export class PageCompositePage {
       handle.setAttribute('draggable', 'true');
 
       handle.addEventListener('dragend', () => {
-        if (this._placeholder && this._placeholder.parentNode) {
-          // Если drop не сработал — вставляем блок обратно на место плейсхолдера
-          container.insertBefore(blockElement, this._placeholder);
-          this._placeholder.remove();
-          this._placeholder = null;
-        }
-        blockElement.style.display = '';
-        blockElement.classList.remove('composite-page__block_dragging');
-        this.draggedElement = null;
-        this._blocksRects = null;
+        this.finishDrag();
       });
     }
 
@@ -489,6 +463,33 @@ export class PageCompositePage {
     });
 
     return blockElement;
+  }
+
+  /**
+   * Завершение перетаскивания: возврат блока в DOM и очистка
+   */
+  finishDrag() {
+    if (!this.draggedElement) return;
+
+    const container = document.querySelector('[data-element="blocks-container"]');
+
+    // Если плейсхолдер ещё в DOM — ставим блок на его место
+    if (this._placeholder && this._placeholder.parentNode) {
+      container.insertBefore(this.draggedElement, this._placeholder);
+      this._placeholder.remove();
+    } 
+    // Если плейсхолдера нет (например, drop не сработал) — ставим в конец, чтобы не потерять
+    else {
+      container.appendChild(this.draggedElement);
+    }
+
+    // Возвращаем видимость блоку
+    this.draggedElement.style.display = '';
+    this.draggedElement.classList.remove('composite-page__block_dragging');
+
+    // Очищаем состояние
+    this._placeholder = null;
+    this.draggedElement = null;
   }
 
   /**
@@ -546,21 +547,6 @@ export class PageCompositePage {
 
     container.addEventListener('drop', (event) => {
       event.preventDefault();
-      if (this.draggedElement && this._placeholder) {
-        // Вставляем draggedElement туда, где сейчас плейсхолдер
-        container.insertBefore(this.draggedElement, this._placeholder);
-        
-        // Удаляем плейсхолдер
-        this._placeholder.remove();
-        this._placeholder = null;
-
-        // Показываем блок обратно
-        this.draggedElement.style.display = '';
-        this.draggedElement.classList.remove('composite-page__block_dragging');
-
-        this.saveBlocksOrder();
-        this.draggedElement = null;
-      }
     });
 
     if (this._dragoverHandler) {
