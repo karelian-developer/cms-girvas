@@ -45,7 +45,10 @@ final class Collector
   private const TEMPLATE_LOGIC_IFNOT_PATTERN = '/\{\?IFNOT:([A-Z0-9_]+)\?\}(.*?)\{\?ENDIF\?\}/isu';
   private const TEMPLATE_LOGIC_IFNOT_ELSE_PATTERN = '/\{\?IFNOT:([A-Z0-9_]+)\?\}(.*?)\{\?ELSE\?\}(.*?)\{\?ENDIF\?\}/isu';
   private const TEMPLATE_TAG_TPL_INCLUDE_PATTERN = '/\{TPL\:([a-zA-Z0-9_\-\/\.]+)\}/';
-  private const TEMPLATE_TAG_TPL_VAR_INCLUDE_PATTERN = '/\{TPLVAR:([a-zA-Z0-9_\-\/\.]+)((?:\s*\|\s*[a-zA-Z0-9_]+\s*=\s*(?:\{[^{}]*\}|[^\|\r\n}])*)*)\s*\}/u';
+  private const TEMPLATE_TAG_TPL_VAR_INCLUDE_PATTERN =
+    '/\{TPLVAR:([a-zA-Z0-9_\-\/\.]+)'
+    . '((?:[\s\r\n]*\|[\s\r\n]*[a-zA-Z0-9_]+[\s\r\n]*=[\s\r\n]*(?:\{[^{}]*\}|[^\|\r\n}])*)+)'
+    . '[\s\r\n]*\}/u';
   private Theme $theme;
   
   /**
