@@ -1,16 +1,16 @@
 /**
  * CMS «ГИРВАС»
- *
+ * 
  * Включена в Реестр российского программного обеспечения Минцифры РФ.
  * Реестровый номер: №25012 от 27.11.2024
- *
+ * 
  * @copyright Copyright (c) 2021 - 2027, ИП Шестаков А.Р., «Карельский разработчик».
  *             Все права защищены.
  * @license   https://gitflic.ru/project/garbalo/cms-girvas/LICENSE.md
  * @see       https://gitflic.ru/project/garbalo/cms-girvas Репозиторий продукта
  * @see       https://cms-girvas.ru Сайт продукта
  * @author    Андрей Шестаков <andrey.shestakov@karelian-developer.ru>
- * @support   support@karelian-developer.ru
+ * @support   support@karelian-developer.ru 
  */
 
 'use strict';
@@ -164,28 +164,41 @@ export class PageCompositePage {
    */
   initBlockDrags() {
     document.querySelectorAll('.composite-page__block').forEach((blockElement) => {
-      const handle = blockElement.querySelector('.composite-page__block-drag-handle');
-      if (handle === null || handle._dragInitialized) return;
+      this.initBlockDrag(blockElement);
+    });
+  }
 
-      handle._dragInitialized = true;
-      handle.setAttribute('draggable', 'true');
+  /**
+   * Навесить dragstart/dragend на конкретный блок
+   */
+  initBlockDrag(blockElement) {
+    const handle = blockElement.querySelector('.composite-page__block-drag-handle');
+    if (handle === null || handle._dragInitialized) return;
 
-      handle.addEventListener('dragstart', (event) => {
-        this.draggedElement = blockElement;
-        
-        // Делаем блок полупрозрачным, чтобы было видно, что его тащат
-        blockElement.style.opacity = '0.4';
-        blockElement.classList.add('composite-page__block_dragging');
+    handle._dragInitialized = true;
+    handle.setAttribute('draggable', 'true');
 
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
+    handle.addEventListener('dragstart', (event) => {
+      this.draggedElement = blockElement;
+      
+      blockElement.style.opacity = '0.4';
+      blockElement.classList.add('composite-page__block_dragging');
 
-        const container = document.querySelector('[data-element="blocks-container"]');
-      });
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
 
-      handle.addEventListener('dragend', () => {
-        this.finishDrag();
-      });
+      // Кэшируем координаты перед началом перетаскивания
+      const container = document.querySelector('[data-element="blocks-container"]');
+      this._blocksRects = Array.from(container.querySelectorAll('.composite-page__block'))
+        .filter((b) => b !== blockElement)
+        .map((b) => ({
+          element: b,
+          rect: b.getBoundingClientRect()
+        }));
+    });
+
+    handle.addEventListener('dragend', () => {
+      this.finishDrag();
     });
   }
 
@@ -243,13 +256,15 @@ export class PageCompositePage {
    * Загрузить данные сборной страницы (по текущей выбранной локали)
    */
   loadCompositePage() {
-    return fetch(
-      '/handler/compositePage/' + this.compositePageID + '?localeMessage=' + this.page.core.locales.admin.name,
-      {method: 'GET'}
-    ).then((response) => {
-      return response.ok ? response.json() : Promise.reject(response);
-    }).then((data) => {
-      if (data.statusCode !== 1) {
+    const request = new Interactive('request', {
+      method: 'GET',
+      url: '/handler/compositePage/' + this.compositePageID + '?localeMessage=' + this.page.core.locales.admin.name
+    });
+
+    request.target.showingNotification = false;
+
+    return request.target.send().then((data) => {
+      if (!data || data.statusCode !== 1) {
         return null;
       }
 
@@ -278,25 +293,22 @@ export class PageCompositePage {
       this.renderBlocks(compositePageData.blocks ?? []);
 
       return compositePageData;
-    }, (rejectionReason) => {
-      this.page.showPopupNotification(rejectionReason, 0);
     });
   }
 
   /**
    * Загрузить данные страницы для локали
-   *
-   * @param {string} localeName
-   * @returns {Promise<Object>}
    */
   loadCompositePageLocale(localeName) {
-    return fetch(
-      '/handler/compositePage/' + this.compositePageID + '?locale=' + localeName + '&localeMessage=' + this.page.core.locales.admin.name,
-      {method: 'GET'}
-    ).then((response) => {
-      return response.ok ? response.json() : Promise.reject(response);
-    }).then((data) => {
-      if (data.statusCode !== 1) {
+    const request = new Interactive('request', {
+      method: 'GET',
+      url: '/handler/compositePage/' + this.compositePageID + '?locale=' + localeName + '&localeMessage=' + this.page.core.locales.admin.name
+    });
+
+    request.target.showingNotification = false;
+
+    return request.target.send().then((data) => {
+      if (!data || data.statusCode !== 1) {
         return {};
       }
       return data.outputData.compositePage;
@@ -305,8 +317,6 @@ export class PageCompositePage {
 
   /**
    * Отрисовать блоки
-   *
-   * @param {Array} blocks
    */
   renderBlocks(blocks) {
     const container = document.querySelector('[data-element="blocks-container"]');
@@ -329,62 +339,8 @@ export class PageCompositePage {
     );
   }
 
-  initBlockDrag(blockElement) {
-    const handle = blockElement.querySelector('.composite-page__block-drag-handle');
-    if (handle === null) return;
-
-    blockElement.removeAttribute('draggable');
-    handle.setAttribute('draggable', 'true');
-
-    handle.addEventListener('dragstart', (event) => {
-      this.draggedElement = blockElement;
-
-      // 1. Создаем плейсхолдер (он займет место в потоке)
-      this._placeholder = document.createElement('div');
-      this._placeholder.className = 'composite-page__placeholder';
-      
-      // Копируем высоту и отступы от блока
-      const rect = blockElement.getBoundingClientRect();
-      this._placeholder.style.height = rect.height + 'px';
-      this._placeholder.style.marginTop = window.getComputedStyle(blockElement).marginTop;
-      this._placeholder.style.marginBottom = window.getComputedStyle(blockElement).marginBottom;
-      
-      // Стили плейсхолдера
-      this._placeholder.style.border = '2px dashed var(--color-brand-primary, #007bff)';
-      this._placeholder.style.borderRadius = '8px';
-      this._placeholder.style.backgroundColor = 'rgba(0,0,0,0.05)';
-      this._placeholder.style.pointerEvents = 'none';
-      this._placeholder.style.boxSizing = 'border-box';
-
-      // 2. Вставляем плейсхолдер на место блока
-      blockElement.parentNode.insertBefore(this._placeholder, blockElement);
-
-      // 3. "Вырываем" сам блок из потока, чтобы он не занимал места и не двигал соседей
-      // Мы делаем его absolute, но он остается в DOM, поэтому drag не сломается
-      blockElement.style.position = 'absolute';
-      blockElement.style.width = rect.width + 'px';
-      blockElement.style.opacity = '0.4';
-      blockElement.style.zIndex = '1000';
-      // Смещаем его далеко за экран, чтобы он не перекрывал плейсхолдер
-      blockElement.style.top = '-9999px'; 
-      blockElement.style.left = '-9999px';
-
-      event.dataTransfer.effectAllowed = 'move';
-      event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
-
-      const container = document.querySelector('[data-element="blocks-container"]');
-    });
-
-    handle.addEventListener('dragend', () => {
-      this.finishDrag();
-    });
-  }
-
   /**
-   * Создать DOM-элемент блока
-   *
-   * @param {Object} block
-   * @returns {HTMLElement}
+   * Создать DOM-элемент блока (без интерактива в HTML)
    */
   createBlockElement(block) {
     const blockElement = document.createElement('div');
@@ -392,12 +348,7 @@ export class PageCompositePage {
     blockElement.dataset.blockId = block.id;
     blockElement.dataset.blockType = block.type;
 
-    const tplOptions = ['<option value="">По умолчанию</option>'];
-    (block.availableTpls ?? []).forEach((tplName) => {
-      const isSelected = block.tpl === tplName;
-      tplOptions.push(`<option value="${this.escapeHtml(tplName)}"${isSelected ? ' selected' : ''}>${this.escapeHtml(tplName)}</option>`);
-    });
-
+    // Только структура без <select> и <button>
     blockElement.innerHTML = `
       <div class="composite-page__block-header">
         <span class="composite-page__block-drag-handle" title="Перетащить" draggable="true">≡</span>
@@ -415,47 +366,62 @@ export class PageCompositePage {
         </label>
         <label class="composite-page__block-field">
           <span class="composite-page__block-label">TPL-шаблон</span>
-          <select class="input form__input" data-element="block-input-tpl">${tplOptions.join('')}</select>
+          <div data-element="block-input-tpl-container"></div>
         </label>
       </div>
-      <div class="composite-page__block-panel">
-        <button type="button" class="button button_default" data-action="save-block">Сохранить блок</button>
-        <button type="button" class="button button_red" data-action="delete-block">Удалить блок</button>
-      </div>
+      <div class="composite-page__block-panel" data-element="block-panel"></div>
     `;
 
-    const handle = blockElement.querySelector('.composite-page__block-drag-handle');
-    if (handle !== null) {
-      handle.setAttribute('draggable', 'true');
-      handle.addEventListener('dragstart', (event) => {
-        this.draggedElement = blockElement;
-        blockElement.style.opacity = '0.4';
-        blockElement.classList.add('composite-page__block_dragging');
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', blockElement.dataset.blockId);
-      });
+    // 1. Создаем интерактивный выбор TPL
+    const tplChoices = new Interactive('choices');
+    tplChoices.target.addItem('По умолчанию', '');
+    
+    const availableTpls = block.availableTpls ?? [];
+    let selectedTplIndex = 0;
 
-      handle.addEventListener('dragend', () => {
-        this.finishDrag();
-      });
-    }
+    availableTpls.forEach((tplName, index) => {
+      tplChoices.target.addItem(tplName, tplName);
+      if (block.tpl === tplName) {
+        selectedTplIndex = index + 1;
+      }
+    });
 
-    blockElement.querySelector('[data-action="save-block"]').addEventListener('click', (event) => {
+    tplChoices.target.setItemSelectedIndex(selectedTplIndex);
+    tplChoices.target.setName('block_tpl'); // Если нужно для формы
+    tplChoices.assembly();
+
+    const tplContainer = blockElement.querySelector('[data-element="block-input-tpl-container"]');
+    tplContainer.append(tplChoices.target.element);
+
+    // Сохраняем инстанс в Map для доступа при сохранении
+    if (!this.blocks.has(block.id)) this.blocks.set(block.id, {});
+    this.blocks.get(block.id).tplInstance = tplChoices;
+
+    // 2. Создаем интерактивные кнопки
+    const saveButton = new Interactive('button');
+    saveButton.target.setLabel('Сохранить блок');
+    saveButton.target.setStyle('default');
+    saveButton.target.setCallback((event) => {
       event.preventDefault();
       this.saveBlock(block.id, blockElement);
     });
+    saveButton.assembly();
 
-    blockElement.querySelector('[data-action="delete-block"]').addEventListener('click', (event) => {
+    const deleteButton = new Interactive('button');
+    deleteButton.target.setLabel('Удалить блок');
+    deleteButton.target.setStyle('red');
+    deleteButton.target.setCallback((event) => {
       event.preventDefault();
       this.deleteBlock(block.id);
     });
+    deleteButton.assembly();
 
-    blockElement.querySelector('[data-element="block-input-tpl"]').addEventListener('change', (event) => {
-      const blockData = this.blocks.get(block.id);
-      if (blockData) {
-        blockData.tpl = event.target.value;
-      }
-    });
+    const panelContainer = blockElement.querySelector('[data-element="block-panel"]');
+    panelContainer.append(saveButton.target.element);
+    panelContainer.append(deleteButton.target.element);
+
+    // 3. Навешиваем drag-and-drop на новый блок
+    this.initBlockDrag(blockElement);
 
     return blockElement;
   }
@@ -469,7 +435,6 @@ export class PageCompositePage {
     this.draggedElement.style.opacity = '1';
     this.draggedElement.classList.remove('composite-page__block_dragging');
     
-    // Очищаем кэш и ссылки
     this._blocksRects = null;
     this.draggedElement = null;
 
@@ -478,19 +443,13 @@ export class PageCompositePage {
 
   /**
    * Обновить язык внутри форм блоков
-   *
-   * @param {Object|null} locale
    */
   refreshBlockFormsLocale(locale) {
-    if (!locale) {
-      return;
-    }
+    if (!locale) return;
 
     this.blocks.forEach((block) => {
       const blockElement = document.querySelector(`.composite-page__block[data-block-id="${block.id}"]`);
-      if (blockElement === null) {
-        return;
-      }
+      if (blockElement === null) return;
 
       const titleInputElement = blockElement.querySelector('[data-element="block-input-title"]');
       const contentTextareaElement = blockElement.querySelector('[data-element="block-input-content"]');
@@ -502,14 +461,15 @@ export class PageCompositePage {
         contentTextareaElement.setAttribute('name', 'block_content_' + locale.iso639_2);
       }
 
-      // Загружаем тексты блока для выбранной локали
-      fetch(
-        '/handler/compositePage/' + this.compositePageID + '/block/' + block.id + '?locale=' + locale.name + '&localeMessage=' + this.page.core.locales.admin.name,
-        {method: 'GET'}
-      ).then((response) => {
-        return response.ok ? response.json() : Promise.reject(response);
-      }).then((data) => {
-        if (data.statusCode === 1) {
+      const request = new Interactive('request', {
+        method: 'GET',
+        url: '/handler/compositePage/' + this.compositePageID + '/block/' + block.id + '?locale=' + locale.name + '&localeMessage=' + this.page.core.locales.admin.name
+      });
+      
+      request.target.showingNotification = false;
+
+      request.target.send().then((data) => {
+        if (data.statusCode === 1 && data.outputData.block) {
           const blockLocaleData = data.outputData.block;
           if (titleInputElement !== null) {
             titleInputElement.value = blockLocaleData.title ?? '';
@@ -539,20 +499,17 @@ export class PageCompositePage {
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
 
-      if (!this.draggedElement) return;
+      if (!this.draggedElement || !this._blocksRects) return;
 
-      const container = document.querySelector('[data-element="blocks-container"]');
-      const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
-        .filter((b) => b !== this.draggedElement);
-
+      const clientY = event.clientY;
       let insertBeforeElement = null;
 
-      for (const block of blocks) {
-        const rect = block.getBoundingClientRect();
+      for (const item of this._blocksRects) {
+        const rect = item.rect;
         const middleY = rect.top + rect.height / 2;
 
-        if (event.clientY < middleY) {
-          insertBeforeElement = block;
+        if (clientY < middleY) {
+          insertBeforeElement = item.element;
           break;
         }
       }
@@ -590,38 +547,29 @@ export class PageCompositePage {
     });
 
     request.target.data = formData;
-    request.target.send().then((data) => {
-      if (data.statusCode !== 1) {
-        this.page.showPopupNotification('Не удалось сохранить порядок блоков', 0);
-      }
-    });
+    request.target.send();
   }
 
   /**
    * Сохранить блок
-   *
-   * @param {number} blockID
-   * @param {HTMLElement} blockElement
    */
   saveBlock(blockID, blockElement) {
     const titleInputElement = blockElement.querySelector('[data-element="block-input-title"]');
     const contentTextareaElement = blockElement.querySelector('[data-element="block-input-content"]');
-    const tplSelectElement = blockElement.querySelector('[data-element="block-input-tpl"]');
-
+    
+    // Получаем инстанс choices из Map
     const blockData = this.blocks.get(blockID);
-    if (!blockData) {
-      return;
-    }
+    if (!blockData) return;
+
+    const tplValue = blockData.tplInstance ? blockData.tplInstance.target.getValue() : '';
 
     const selectedLocale = this.page.core.locales.list.find((locale) => locale.name === this.currentLocaleName);
-    if (!selectedLocale) {
-      return;
-    }
+    if (!selectedLocale) return;
 
     const formData = new FormData();
     formData.append('block_id', blockID);
-    formData.append('block_type', blockData.type);
-    formData.append('block_tpl', tplSelectElement.value);
+    formData.append('block_type', blockData.type || blockElement.dataset.blockType);
+    formData.append('block_tpl', tplValue);
     formData.append('block_title', titleInputElement.value);
     formData.append('block_content', contentTextareaElement.value);
     formData.append('locale', selectedLocale.name);
@@ -634,7 +582,7 @@ export class PageCompositePage {
     request.target.data = formData;
     request.target.send().then((data) => {
       if (data.statusCode === 1) {
-        blockData.tpl = tplSelectElement.value;
+        blockData.tpl = tplValue;
         blockData.title = titleInputElement.value;
         blockData.content = contentTextareaElement.value;
       }
@@ -643,8 +591,6 @@ export class PageCompositePage {
 
   /**
    * Удалить блок
-   *
-   * @param {number} blockID
    */
   deleteBlock(blockID) {
     const localeData = this.page.core.locales.admin;
@@ -683,9 +629,6 @@ export class PageCompositePage {
 
   /**
    * Инициализация кнопок
-   *
-   * @param {Object} localeData
-   * @param {HTMLFormElement} elementForm
    */
   initButtons(localeData, elementForm) {
     this.buttons.viewOnSite = new Interactive('button');
@@ -742,7 +685,7 @@ export class PageCompositePage {
       request.target.data = formData;
 
       request.target.send().then((data) => {
-        if (data.statusCode === 1 && this.compositePageID === null) {
+        if (data && data.statusCode === 1 && this.compositePageID === null) {
           if (data.outputData.hasOwnProperty('compositePage')) {
             const compositePageData = data.outputData.compositePage;
             window.location.href = '/admin/composite-page/' + compositePageData.id;
@@ -824,8 +767,6 @@ export class PageCompositePage {
 
   /**
    * Показать / скрыть кнопки действий
-   *
-   * @param {boolean} isPublished
    */
   toggleActionButtonsVisibility(isPublished) {
     if (this.buttons.viewOnSite === null) {
@@ -841,8 +782,6 @@ export class PageCompositePage {
 
   /**
    * Опубликовать / снять с публикации
-   *
-   * @param {boolean} isPublished
    */
   setPublished(isPublished) {
     const formData = new FormData();
@@ -855,6 +794,7 @@ export class PageCompositePage {
     });
 
     request.target.data = formData;
+    request.target.showingNotification = false;
 
     request.target.send().then((data) => {
       if (data.statusCode === 1) {
@@ -866,8 +806,6 @@ export class PageCompositePage {
 
   /**
    * Инициализация управления блоками
-   *
-   * @param {Object} localeData
    */
   initBlocksManagement(localeData) {
     this.blocksContainer = document.querySelector('[data-element="blocks-container"]');
@@ -887,6 +825,7 @@ export class PageCompositePage {
     const formElement = document.createElement('form');
     formElement.classList.add('form');
 
+    // Тип блока (можно тоже сделать через choices, но пока оставим select)
     const typeSelectElement = document.createElement('select');
     typeSelectElement.classList.add('input', 'form__input');
     typeSelectElement.setAttribute('name', 'block_type');
@@ -912,7 +851,6 @@ export class PageCompositePage {
     formElement.appendChild(titleInputElement);
     formElement.appendChild(contentTextareaElement);
 
-    // Заменяем content на форму
     interactiveModal.target.setContent(formElement.outerHTML);
 
     interactiveModal.target.addButton('Добавить', () => {
@@ -938,7 +876,6 @@ export class PageCompositePage {
 
           const blockElement = this.createBlockElement(blockData);
           this.blocksContainer.appendChild(blockElement);
-          this.initDragAndDrop();
 
           interactiveModal.target.close();
         }
@@ -956,9 +893,6 @@ export class PageCompositePage {
 
   /**
    * Экранирование HTML
-   *
-   * @param {string} value
-   * @returns {string}
    */
   escapeHtml(value) {
     if (value === null || value === undefined) {
