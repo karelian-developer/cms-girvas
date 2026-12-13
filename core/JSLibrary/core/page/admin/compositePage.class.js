@@ -521,28 +521,52 @@ export class PageCompositePage {
 
       const clientY = event.clientY;
 
-      // Актуальные блоки (без draggedElement)
+      // Блоки без draggedElement
       const blocks = Array.from(container.querySelectorAll('.composite-page__block'))
         .filter((b) => b !== this.draggedElement);
 
-      // Находим блок, перед которым нужно вставить
       let insertBeforeElement = null;
+      let insertAfterElement = null;
 
       for (const block of blocks) {
         const rect = block.getBoundingClientRect();
-        const middleY = rect.top + rect.height * 0.9;
 
-        if (clientY < middleY) {
+        // Верхняя зона (30% от верха)
+        const topZone = rect.top + rect.height * 0.4;
+        // Нижняя зона (30% от низа)
+        const bottomZone = rect.bottom - rect.height * 0.4;
+
+        if (clientY < topZone) {
+          // Курсор в верхней зоне (или выше блока) → вставляем ПЕРЕД ним
           insertBeforeElement = block;
+          break;
+        } else if (clientY > bottomZone) {
+          // Курсор в нижней зоне (или ниже блока) → вставляем ПОСЛЕ него
+          insertAfterElement = block;
+          // Не прерываем цикл, так как следующий блок может быть "перед" которым
+          // Но если мы нашли insertAfterElement, следующий блок будет insertBefore.
+          // Поэтому просто продолжаем поиск, чтобы найти первый блок, перед которым вставить.
+        } else {
+          // Курсор в центральной зоне — ничего не меняем
+          // Оставляем текущие insertBefore/insertAfter как есть
           break;
         }
       }
 
+      // Приоритет: вставка ПЕРЕД блоком (если курсор в верхней зоне)
       if (insertBeforeElement !== null) {
         if (insertBeforeElement.previousSibling !== this.draggedElement) {
           container.insertBefore(this.draggedElement, insertBeforeElement);
         }
-      } else {
+      } 
+      // Иначе: вставка ПОСЛЕ блока (если курсор в нижней зоне)
+      else if (insertAfterElement !== null) {
+        if (insertAfterElement.nextSibling !== this.draggedElement) {
+          container.insertBefore(this.draggedElement, insertAfterElement.nextSibling);
+        }
+      }
+      // Если ни одна зона не сработала (курсор ниже всех блоков)
+      else {
         if (container.lastElementChild !== this.draggedElement) {
           container.appendChild(this.draggedElement);
         }
