@@ -653,7 +653,21 @@ final class Collector
         if (in_array($fullPath, $visited, true)) {
           // цикл — пропускаем
         } elseif (!file_exists($fullPath)) {
-          $out .= self::missingTemplateError('Template variable include is not exists: ' . $normalizedPath);
+          $document = new DOMDocument();
+          
+          $containerElement = $document->createElement('div');
+
+          $containerElement->setAttribute(
+              'style',
+              'background-color: pink; border: 1px solid red; color: red; padding: 10px 20px; font-size: 14px;'
+          );
+
+          $containerElement->appendChild(
+              $document->createElement('span', 'Template variable include is not exists: ' . $normalizedPath)
+          );
+
+          $document->appendChild($containerElement);
+          $out .= $document->saveHTML();
         } else {
           $fileContent = file_get_contents($fullPath);
           $fileContent = self::assemblyLogic($theme->CMSCore, $fileContent);
