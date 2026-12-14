@@ -579,11 +579,13 @@ export class PageCompositePage {
 
     request.target.data = formData;
     request.target.send().then((data) => {
-      if (data.statusCode === 1) {
-        blockData.tpl = tplValue;
+      if (data && data.statusCode === 1) {
+        blockData.tpl = tplSelectElement.value;
         blockData.title = titleInputElement.value;
         blockData.content = contentTextareaElement.value;
       }
+    }, (rejectionReason) => {
+      console.error('saveBlock error:', rejectionReason);
     });
   }
 
