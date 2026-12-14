@@ -168,7 +168,7 @@
                     <div class="cell__title">{LANG:INSTALLER_LOCAL_CONFIGURATION_PORT_DATABASE_LABEL}</div>
                   </td>
                   <td class="table__cell cell">
-                    <input name="database_port" type="text" class="form__input" value="{CONFIGURATION_DATABASE_PORT}" placeholder="db_port">
+                    <input name="database_port" type="text" class="form__input" value="{CONFIGURATION_DATABASE_PORT}" placeholder="3306">
                   </td>
                 </tr>
               </table>
