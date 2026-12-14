@@ -99,7 +99,7 @@ export class PageCompositePages {
       createButton.target.setLabel(localeData.BUTTON_NEW_COMPOSITE_PAGE_LABEL);
       createButton.target.setCallback((event) => {
         event.preventDefault();
-        window.location.href = './composite-page';
+        window.location.href = './compositePage';
       });
       createButton.assembly();
 
@@ -153,7 +153,7 @@ export class PageCompositePages {
                 request.target.data = formData;
                 request.target.send().then((data) => {
                   if (data.statusCode === 1) {
-                    window.location.href = '/admin/composite-pages';
+                    window.location.href = '/admin/compositePages';
                   }
                 });
               });
