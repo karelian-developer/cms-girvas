@@ -467,7 +467,7 @@ final class SystemCore implements CoreInterface
       && $CMSURLP->getPath(0) !== 'handler'
     ) {
       CMSHeader::add(CMSEnumHeader::HTTP_RESPONSE_CODE, 302);
-      CMSHeader::add(CMSEnumHeader::HTTP_LOCATION, '/install');
+      CMSHeader::add(CMSEnumHeader::HTTP_LOCATION, $this->getCMSLink() . '/install');
       exit();
     }
 
