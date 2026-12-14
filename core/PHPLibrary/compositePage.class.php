@@ -807,12 +807,20 @@ class CompositePage implements EntityTypeContent
 
       foreach ($data as $name => $value) {
         if (!in_array($name, ['id', 'createdUnixTimestamp', 'updatedUnixTimestamp', 'texts', 'metadata'])) {
-          $valueTypeName = gettype($value);
-          $valueType = match ($valueTypeName) {
+          $value = $data[$name];
+
+          // Приводим к скалярному типу, если прилетел массив (на всякий случай)
+          if (is_array($value)) {
+            $value = json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+          }
+
+          $valueType = match (gettype($value)) {
             'boolean' => \PDO::PARAM_BOOL,
             'integer' => \PDO::PARAM_INT,
-            'string' => \PDO::PARAM_STR,
-            'null' => \PDO::PARAM_NULL,
+            'double'  => \PDO::PARAM_STR,
+            'string'  => \PDO::PARAM_STR,
+            'null'    => \PDO::PARAM_NULL,
+            default   => \PDO::PARAM_STR,
           };
 
           $databaseQuery->bindParam(':' . $name, $data[$name], $valueType);
