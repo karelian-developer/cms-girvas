@@ -76,6 +76,10 @@
   margin: 0;
 }
 
+.header__installer-progress:empty {
+  display: none;
+}
+
 .header__installer-progress > .installer-progress__item {
   flex-grow: 1;
   background-color: var(--common-main-color-6);
