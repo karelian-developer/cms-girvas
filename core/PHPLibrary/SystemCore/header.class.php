@@ -111,9 +111,10 @@ class Header
 
     if (
       $enumHeader === EnumHeader::HTTP_LOCATION
-      && filter_var($value, FILTER_VALIDATE_URL) !== false
+      && is_string($value)
+      && $value !== ''
     ) {
-      header('Location: ' . $value);
+      header('Location: ' . $value, true, 302);
       return true;
     }
 
