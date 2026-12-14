@@ -127,6 +127,9 @@ final class SystemCore implements CoreInterface
   /** @var CMSConfiguratorInterface Конфигуратор компонентов системы */
   public ?CMSConfiguratorInterface $componentsConfigurator = null;
 
+  /** @var bool|null Мемоизация наличия файла конфигурации компонентов */
+  private ?bool $componentsConfigExists = null;
+
   /** @var array<string,array<int,string>> Зависимости компонентов */
   private array $componentsDependencies = [
     'entryComments' => ['entries'],
@@ -1005,7 +1008,7 @@ final class SystemCore implements CoreInterface
   }
   
   /**
-   * Парсинг HTTP-запроса
+   * Парсинг HTTP-запроса (multipart/form-data)
    *
    * @param  string $inputString
    * @param  string $contentType
@@ -1014,23 +1017,26 @@ final class SystemCore implements CoreInterface
    */
   public static function parseRawHTTPRequest(string $inputString, string $contentType) : array
   {
-    preg_match('/boundary=(.*)$/', $contentType, $matches);
-    $boundary = $matches[1];
-    
+    if (!preg_match('/boundary=(.*)$/', $contentType, $matches)) {
+      return []; // не multipart — парсить нечего
+    }
+
+    $boundary = trim($matches[1], " \t\"'");
+    if ($boundary === '') return [];
+
     $arrayBlocks = preg_split("/-+$boundary/", $inputString);
+    if ($arrayBlocks === false) return [];
     array_pop($arrayBlocks);
-    
+
     $dataArray = [];
-    
+
     foreach ($arrayBlocks as $index => $block) {
       if (empty($block)) continue;
 
       // parse uploaded files
       if (strpos($block, 'application/octet-stream') !== false) {
-        // match "name", then everything after "stream" (optional) except for prepending newlines 
         preg_match('/name=\"([^\"]*)\".*stream[\n|\r]+(.*)?$/s', $block, $matches);
       } else {
-        // match "name" and optional value in between newline sequences
         preg_match('/name=\"([^\"]*)\"[\n|\r]+(.*)?\r$/s', $block, $matches);
       }
 
@@ -1046,8 +1052,8 @@ final class SystemCore implements CoreInterface
           $dataArray[$fieldName] = $fieldValue;
         }
       }
-    }   
-    
+    }
+
     return $dataArray;
   }
 
@@ -1165,7 +1171,7 @@ final class SystemCore implements CoreInterface
 
   /**
    * Автоподключение компонентов системы
-   * 
+   *
    * @return void
    */
   public function autoloadComponents(CMSFileConnector $CMSFileConnector, string $filesPath, array $filesTypes = [], string $salt = '') : void
@@ -1173,14 +1179,27 @@ final class SystemCore implements CoreInterface
     $CMSFileConnector->setStartDirectory($filesPath);
     $CMSFileConnector->setCurrentDirectory($filesPath);
 
+    // Версия CMS в соли: после апдейта CMS кеш автоматически пересоберётся
+    $salt = $salt . '_' . self::CMS_VERSION;
+
     foreach ($filesTypes as $type) {
       $fileNamePattern = '/^([a-zA-Z_0-9]+)\.' . $type . '\.php$/';
       $cacheFile = CMS_ROOT_DIRECTORY . '/cache/' . md5($fileNamePattern . $salt) . '.cache';
-      $files = $this->readComponentsCache($cacheFile);
+
+      $files = $this->readComponentsCache($cacheFile, $filesPath, $fileNamePattern);
 
       if ($files === null) {
-        $files = $this->collectComponentFiles($filesPath, $fileNamePattern);
-        $this->writeComponentsCache($cacheFile, $files);
+        $result = $this->collectComponentFiles($filesPath, $fileNamePattern);
+        $files = $result['files'];
+
+        if ($result['complete']) {
+          $this->writeComponentsCache($cacheFile, $files, $filesPath, $fileNamePattern);
+        } else {
+          error_log(sprintf(
+            '[GIRVAS] Component scan incomplete: path=%s, pattern=%s, salt=%s, files=%d',
+            $filesPath, $fileNamePattern, $salt, count($files)
+          ));
+        }
       }
 
       foreach ($this->sortComponentFiles($files) as $file) {
@@ -1193,26 +1212,71 @@ final class SystemCore implements CoreInterface
    * Прочитать список файлов компонентов из кеша
    *
    * @param string $cacheFile Путь к файлу кеша
+   * @param string $directory Каталог (относительно корня CMS)
+   * @param string $fileNamePattern Регулярное выражение имени файла
    *
    * @return array<int,string>|null Список; null, если кеша нет, он устарел или повреждён
    */
-  private function readComponentsCache(string $cacheFile) : ?array
+  private function readComponentsCache(string $cacheFile, string $directory, string $fileNamePattern) : ?array
   {
-    if (!is_file($cacheFile)) {
+    if (!is_file($cacheFile)) return null;
+
+    $raw = @file_get_contents($cacheFile);
+    if ($raw === false || $raw === '') return null;
+
+    $cachedData = json_decode($raw, true);
+    if (!is_array($cachedData)
+      || !isset($cachedData['expires'], $cachedData['files'], $cachedData['structureHash'])
+      || !is_array($cachedData['files'])
+      || $cachedData['files'] === []
+    ) {
       return null;
     }
 
-    $cachedData = json_decode((string) @file_get_contents($cacheFile), true);
+    if (time() >= (int) $cachedData['expires']) return null;
 
-    if (!is_array($cachedData) || !isset($cachedData['expires'], $cachedData['files']) || !is_array($cachedData['files'])) {
-      return null;
+    // Ошибка сканирования → гарантированный miss (не путать с '' из старого кеша)
+    $currentHash = $this->computeStructureHash($directory, $fileNamePattern);
+    if ($currentHash === null) return null;
+    if (!hash_equals((string) $cachedData['structureHash'], $currentHash)) return null;
+
+    // Файлы из кеша всё ещё существуют?
+    foreach ($cachedData['files'] as $f) {
+      if (!is_string($f) || !is_file(CMS_ROOT_DIRECTORY . '/' . $f)) return null;
     }
 
-    if (time() >= (int) $cachedData['expires']) {
-      return null;
+    return array_values($cachedData['files']);
+  }
+
+  /**
+   * Хэш структуры каталога (имена + пути файлов, подходящих под pattern)
+   *
+   * @return string|null null, если при обходе была ошибка scandir
+   */
+  private function computeStructureHash(string $directory, string $fileNamePattern) : ?string
+  {
+    $hash = '';
+    $directories = [$directory];
+
+    while ($directories !== []) {
+      $current = array_shift($directories);
+      $names = @scandir($current);
+      if ($names === false) return null;
+
+      sort($names);
+      foreach ($names as $name) {
+        if ($name === '.' || $name === '..') continue;
+        $path = $current . '/' . $name;
+
+        if (preg_match($fileNamePattern, $name)) {
+          $hash .= $path . '|';
+        } elseif (is_dir($path)) {
+          $directories[] = $path;
+        }
+      }
     }
 
-    return array_values(array_filter($cachedData['files'], 'is_string'));
+    return hash('sha256', $hash);
   }
 
   /**
@@ -1221,25 +1285,27 @@ final class SystemCore implements CoreInterface
    * @param string $directory Каталог (относительно корня CMS)
    * @param string $fileNamePattern Регулярное выражение имени файла
    *
-   * @return array<int,string> Пути к файлам
+   * @return array{files: array<int,string>, complete: bool}
    */
   private function collectComponentFiles(string $directory, string $fileNamePattern) : array
   {
     $files = [];
     $directories = [$directory];
+    $complete = true;
 
     while ($directories !== []) {
       $current = array_shift($directories);
       $names = @scandir($current);
 
       if ($names === false) {
+        // Не глотаем молча: помечаем неполноту, но продолжаем обход остальных каталогов
+        $complete = false;
+        error_log('[GIRVAS] scandir failed: ' . $current);
         continue;
       }
 
       foreach ($names as $name) {
-        if ($name === '.' || $name === '..') {
-          continue;
-        }
+        if ($name === '.' || $name === '..') continue;
 
         $path = $current . '/' . $name;
 
@@ -1251,7 +1317,7 @@ final class SystemCore implements CoreInterface
       }
     }
 
-    return $files;
+    return ['files' => $files, 'complete' => $complete];
   }
 
   /**
@@ -1282,20 +1348,51 @@ final class SystemCore implements CoreInterface
    *
    * @param string $cacheFile Путь к файлу кеша
    * @param array<int,string> $files Список файлов
+   * @param string $directory Каталог (относительно корня CMS)
+   * @param string $fileNamePattern Регулярное выражение имени файла
    *
    * @return void
    */
-  private function writeComponentsCache(string $cacheFile, array $files) : void
+  private function writeComponentsCache(string $cacheFile, array $files, string $directory, string $fileNamePattern) : void
   {
-    $temporary = $cacheFile . '.' . bin2hex(random_bytes(4)) . '.tmp';
-    $data = json_encode(['expires' => time() + 300, 'files' => $files]);
-
-    if ($data === false || @file_put_contents($temporary, $data, LOCK_EX) === false) {
+    $structureHash = $this->computeStructureHash($directory, $fileNamePattern);
+    if ($structureHash === null) {
+      // Не пишем «отравленный» кеш при ошибке сканирования
+      error_log('[GIRVAS] Structure hash computation failed, cache not written: ' . $directory);
       return;
     }
 
-    if (!@rename($temporary, $cacheFile)) {
-      @unlink($temporary);
+    $lockFile = $cacheFile . '.lock';
+    $lock = @fopen($lockFile, 'c');
+    if ($lock === false) return;
+
+    // Блокирующий LOCK_EX: ждём, пока другой процесс допишет
+    if (!flock($lock, LOCK_EX)) {
+      fclose($lock);
+      return;
+    }
+
+    try {
+      // Double-check: пока мы ждали lock, кеш мог уже записать другой процесс
+      if ($this->readComponentsCache($cacheFile, $directory, $fileNamePattern) !== null) {
+        return;
+      }
+
+      $temporary = $cacheFile . '.' . bin2hex(random_bytes(4)) . '.tmp';
+      $data = json_encode([
+        'expires' => time() + 300,
+        'files' => $files,
+        'structureHash' => $structureHash,
+      ]);
+
+      if ($data !== false && @file_put_contents($temporary, $data, LOCK_EX) !== false) {
+        if (!@rename($temporary, $cacheFile)) {
+          @unlink($temporary);
+        }
+      }
+    } finally {
+      flock($lock, LOCK_UN);
+      fclose($lock);
     }
   }
 
@@ -1542,7 +1639,9 @@ final class SystemCore implements CoreInterface
    */
   private function componentsConfigurationExists() : bool
   {
-    return file_exists(CMS_ROOT_DIRECTORY . '/core/configuration.components.php');
+    return $this->componentsConfigExists ??= file_exists(
+      CMS_ROOT_DIRECTORY . '/core/configuration.components.php'
+    );
   }
 
   /**
