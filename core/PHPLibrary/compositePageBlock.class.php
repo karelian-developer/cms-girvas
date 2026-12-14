@@ -585,8 +585,6 @@ class CompositePageBlock
             $value = json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
           }
 
-                    error_log('update field "' . $name . '" type: ' . gettype($value) . ' value: ' . (is_scalar($value) ? $value : json_encode($value)));
-
           $valueType = match (gettype($value)) {
             'boolean' => \PDO::PARAM_BOOL,
             'integer' => \PDO::PARAM_INT,
