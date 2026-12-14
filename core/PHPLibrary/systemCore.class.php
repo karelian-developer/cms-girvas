@@ -681,8 +681,8 @@ final class SystemCore implements CoreInterface
       // Проверка активности локации инсталлятора
       if (!$this->isLocationInstallerActive()) {
         /** @var string Наименование шаблона сайта */
-        $themeBaseName = $CMSConfigurator->existsDatabaseEntryValue('base_template')
-          ? $CMSConfigurator->getDatabaseEntryValue('base_template')
+        $themeBaseName = $CMSConfigurator->existsDatabaseEntryValue('base_theme')
+          ? $CMSConfigurator->getDatabaseEntryValue('base_theme')
           : 'default';
         /** @var string Наименование шаблона административной панели */
         $themeAdminName = $CMSConfigurator->existsDatabaseEntryValue('admin_template')
