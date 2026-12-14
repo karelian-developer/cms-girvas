@@ -711,7 +711,7 @@ export class PageCompositePage {
         if (data && data.statusCode === 1 && this.compositePageID === null) {
           if (data.outputData.hasOwnProperty('compositePage')) {
             const compositePageData = data.outputData.compositePage;
-            window.location.href = '/admin/composite-page/' + compositePageData.id;
+            window.location.href = '/admin/compositePage/' + compositePageData.id;
           }
         }
       });
@@ -733,7 +733,7 @@ export class PageCompositePage {
 
         request.target.send().then((data) => {
           if (data.statusCode === 1) {
-            window.location.href = '/admin/composite-pages';
+            window.location.href = '/admin/compositePages';
           }
         });
       });
