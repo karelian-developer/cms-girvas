@@ -1,6 +1,6 @@
 <div class="grid-table__item grid-table__item_compositePage" data-element="composite-page" data-is-published="{COMPOSITE_PAGE_PUBLISHED_STATUS}" data-id="{COMPOSITE_PAGE_ID}">
   <div class="grid-table__cell grid-table__cell_title">
-    <a class="grid-table__link" href="/admin/composite-page/{COMPOSITE_PAGE_ID}">{COMPOSITE_PAGE_TITLE}</a>
+    <a class="grid-table__link" href="/admin/compositePage/{COMPOSITE_PAGE_ID}">{COMPOSITE_PAGE_TITLE}</a>
     <span class="grid-table__draft">черновик</span>
     <span class="grid-table__id">ID: {COMPOSITE_PAGE_ID}</span>
   </div>
@@ -44,7 +44,7 @@
   <div class="grid-table__cell grid-table__cell_panel" data-element="panel">
     <ul class="grid-table__panel-list">
       <li class="grid-table__panel-item grid-table__panel-item_edit">
-        <a href="/admin/composite-page/{COMPOSITE_PAGE_ID}" class="grid-table__panel-link">Редактировать</a>
+        <a href="/admin/compositePage/{COMPOSITE_PAGE_ID}" class="grid-table__panel-link">Редактировать</a>
       </li>
       <li class="grid-table__panel-item grid-table__panel-item_remove" data-event="remove">
         <a href="#" class="grid-table__panel-link grid-table__panel-link_red">Удалить</a>
