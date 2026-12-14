@@ -83,6 +83,7 @@ final class Core implements ThemeInterfaceCore
     $themeVars['CONFIGURATION_DATABASE_PASSWORD'] = array_key_exists('password', $databaseConfigurations) ? $databaseConfigurations['password'] : '';
     $themeVars['CONFIGURATION_DATABASE_NAME'] = array_key_exists('name', $databaseConfigurations) ? $databaseConfigurations['name'] : '';
     $themeVars['CONFIGURATION_DATABASE_USER'] = array_key_exists('user', $databaseConfigurations) ? $databaseConfigurations['user'] : '';
+    $themeVars['CONFIGURATION_DATABASE_PORT'] = array_key_exists('port', $databaseConfigurations) ? $databaseConfigurations['port'] : '';
 
     $themeVars['SITE_TITLE_VALUE'] = $this->theme->CMSCore->configurator->existsDatabaseEntryValue('base_title') ? $this->theme->CMSCore->configurator->getDatabaseEntryValue('base_title') : '';
     $themeVars['SITE_DESCRIPTION_VALUE'] = $this->theme->CMSCore->configurator->existsDatabaseEntryValue('seo_site_description') ? $this->theme->CMSCore->configurator->getDatabaseEntryValue('seo_site_description') : '';

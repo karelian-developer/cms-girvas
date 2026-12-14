@@ -33,6 +33,7 @@
   "INSTALLER_LOCAL_CONFIGURATION_DOMAIN_NAME_LABEL": "Domain name",
   "INSTALLER_LOCAL_CONFIGURATION_HOST_DATABASE_LABEL": "Database host",
   "INSTALLER_LOCAL_CONFIGURATION_NAME_DATABASE_LABEL": "Database name",
+  "INSTALLER_LOCAL_CONFIGURATION_PORT_DATABASE_LABEL": "Database port",
   "INSTALLER_LOCAL_CONFIGURATION_PASSWORD_DATABASE_LABEL": "Database password",
   "INSTALLER_LOCAL_CONFIGURATION_PREFIX_DATABASE_DESCRIPTION": "The database prefix will prevent table name conflicts if your database already contains other tables. If no prefix is needed, leave the field empty.",
   "INSTALLER_LOCAL_CONFIGURATION_PREFIX_DATABASE_LABEL": "Database prefix",

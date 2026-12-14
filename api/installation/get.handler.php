@@ -419,6 +419,7 @@ if (!file_exists(CMS_ROOT_DIRECTORY . '/INSTALLED')) {
       $databaseUser = (isset($_GET['database_user'])) ? addslashes($_GET['database_user']) : '';
       $databasePassword = (isset($_GET['database_pass'])) ? addslashes($_GET['database_pass']) : '';
       $databaseName = (isset($_GET['database_name'])) ? addslashes($_GET['database_name']) : '';
+      $databasePort = (isset($_GET['database_port'])) ? addslashes($_GET['database_port']) : '';
       
       $CMSSalt = bin2hex(openssl_random_pseudo_bytes(10));
 
@@ -441,6 +442,7 @@ if (!file_exists(CMS_ROOT_DIRECTORY . '/INSTALLED')) {
       fwrite($file, sprintf('    \'user\' => \'%s\',', $databaseUser) . PHP_EOL);
       fwrite($file, sprintf('    \'password\' => \'%s\',', $databasePassword) . PHP_EOL);
       fwrite($file, sprintf('    \'name\' => \'%s\',', $databaseName) . PHP_EOL);
+      fwrite($file, sprintf('    \'port\' => \'%d\'', $databasePort) . PHP_EOL);
       fwrite($file, '  ],' . PHP_EOL);
       fwrite($file, sprintf('  \'salt\' => \'%s\',', $CMSSalt) . PHP_EOL);
       fwrite($file, '  \'passwordHashingAlgorithm\' => PASSWORD_ARGON2ID,' . PHP_EOL);

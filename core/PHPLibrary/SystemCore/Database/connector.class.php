@@ -21,7 +21,6 @@
 namespace core\PHPLibrary\SystemCore\Database;
 
 use \core\PHPLibrary\Database as CMSDatabase;
-use \core\PHPLibrary\Database\DatabaseManagementSystem as DatabaseManagementSystem;
 use \core\PHPLibrary\SystemCore as CMSCore;
 use \core\PHPLibrary\SystemCore\Configurator as CMSConfigurator;
 
@@ -49,6 +48,15 @@ final class Connector
     $this->database->setDatabaseUser($databaseConfigurations['user']);
     $this->database->setDatabaseHost($databaseConfigurations['host']);
     $this->database->setDatabasePassword($databaseConfigurations['password']);
+
+    $defaultPort = match ($databaseConfigurations['dms']->value) {
+      'mysql' => 3306,
+      'pgsql' => 5432,
+      default => 0
+    };
+
+    $port = $databaseConfigurations['port'] ?? $defaultPort;
+    $this->database->setDatabasePort((int)$port);
     
     if (!$isTest) {
       $errorIsJSON = $CMSCore->urlp->getPath(0) === 'handler';

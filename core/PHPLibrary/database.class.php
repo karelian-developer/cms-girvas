@@ -24,6 +24,7 @@ use \core\PHPLibrary\Database\DatabaseManagementSystem as EnumDatabaseManagement
 use \core\PHPLibrary\Database\QueryBuilder as DatabaseQueryBuilder;
 use \PDO as PDO;
 use \PDOException as PDOException;
+use \InvalidArgumentException as InvalidArgumentException;
 
 /**
  * База данных
@@ -36,9 +37,10 @@ final class Database
   private string $user;
   private string $password;
   private string $host;
+  private int $port;
   private EnumDatabaseManagementSystem $managementSystem;
   private DatabaseQueryBuilder $queryBuilder;
-  public PDO|null $connection = null;
+  public ?PDO $connection = null;
 
 
   /**
@@ -117,6 +119,17 @@ final class Database
   }
   
   /**
+   * Назначить порт базы данных
+   *
+   * @param  int $value
+   * @return void
+   */
+  public function setDatabasePort(int $value) : void
+  {
+    $this->port = $value;
+  }
+  
+  /**
    * Получить имя базы данных
    *
    * @return string
@@ -155,48 +168,69 @@ final class Database
   {
     return $this->host;
   }
+  
+  /**
+   * Получить порт базы данных
+   *
+   * @return string
+   */
+  private function getDatabasePort() : int
+  {
+    return $this->port;
+  }
 
   /**
    * Подключиться к базе данных
    * 
    * @param bool $errorIsJSON
    * 
-   * @return [type]
+   * @return void
    */
-  public function connect(bool $errorIsJSON = false)
+  public function connect(bool $errorIsJSON = false) : void
   {
-    /** @var string $name Наименование базы данных */
     $name = $this->getDatabaseName();
-    /** @var string $user Пользователь базы данных */
     $user = $this->getDatabaseUser();
-    /** @var string $password Пароль базы данных */
     $password = $this->getDatabasePassword();
-    /** @var string $host Хост базы данных */
     $host = $this->getDatabaseHost();
+    $port = $this->getDatabasePort();
     
-    /** @var EnumDatabaseManagementSystem $managementSystem */
     $managementSystem = $this->getDatabaseManagementSystem();
+    
     switch ($managementSystem->value) {
-      case 'mysql': $connectionQuery = 'mysql:host=%s;dbname=%s'; break;
-      case 'pgsql': $connectionQuery = 'pgsql:host=%s;dbname=%s'; break;
+      case 'mysql': 
+        $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4"; 
+        break;
+      case 'pgsql': 
+        $dsn = "pgsql:host={$host};port={$port};dbname={$name}"; 
+        break;
+      default: 
+        throw new InvalidArgumentException("Неподдерживаемая СУБД: {$managementSystem->value}");
     }
 
-    $connectionQueryModified = sprintf($connectionQuery, $host, $name);
-
     try {
-      $this->connection = new PDO($connectionQueryModified, $user, $password);
-      $this->connection->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+      $options = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false, // Использование нативных подготовленных запросов для безопасности
+      ];
+      
+      $this->connection = new PDO($dsn, $user, $password, $options);
+      
     } catch (PDOException $exception) {
+      // Логирование реальной ошибки для администратора системы
+      error_log("GIRVAS DB Error: " . $exception->getMessage());
+
       if (!$errorIsJSON) {
-        die($exception->getMessage());
+        // Безопасное сообщение для конечного пользователя
+        die("Ошибка подключения к базе данных. Пожалуйста, обратитесь к администратору сайта.");
       } else {
+        // Безопасный JSON ответ для API
         die(json_encode([
-          'message' => $exception->getMessage(),
-          'statusCode' => 0,
+          'message' => 'Ошибка подключения к БД',
+          'statusCode' => 500,
           'outputData' => [
-            'html' => $exception->getMessage()
+            'html' => 'Service Unavailable'
           ]
-        // Убираем экранирующие слеши из ответа, а также преобразовываем UNICODE в текст
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
       }
     }
@@ -213,18 +247,23 @@ final class Database
     $user = $this->getDatabaseUser();
     $password = $this->getDatabasePassword();
     $host = $this->getDatabaseHost();
+    $port = $this->getDatabasePort();
 
-    /** @var EnumDatabaseManagementSystem $managementSystem */
     $managementSystem = $this->getDatabaseManagementSystem();
+    
     switch ($managementSystem->value) {
-      case 'mysql': $connectionQuery = 'mysql:host=%s;dbname=%s'; break;
-      case 'pgsql': $connectionQuery = 'pgsql:host=%s;dbname=%s'; break;
+      case 'mysql': 
+        $dsn = "mysql:host={$host};port={$port};dbname={$name}"; 
+        break;
+      case 'pgsql': 
+        $dsn = "pgsql:host={$host};port={$port};dbname={$name}"; 
+        break;
+      default: 
+        return false;
     }
 
-    $connectionQueryModified = sprintf($connectionQuery, $host, $name);
-
     try {
-      $this->connection = new PDO($connectionQueryModified, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING]);
+      $this->connection = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING]);
       return true;
     } catch (PDOException $exception) {
       return false;

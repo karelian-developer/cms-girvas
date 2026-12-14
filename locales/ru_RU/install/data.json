@@ -33,6 +33,7 @@
   "INSTALLER_LOCAL_CONFIGURATION_DOMAIN_NAME_LABEL": "Доменное имя",
   "INSTALLER_LOCAL_CONFIGURATION_HOST_DATABASE_LABEL": "Хост базы данных",
   "INSTALLER_LOCAL_CONFIGURATION_NAME_DATABASE_LABEL": "Имя базы данных",
+  "INSTALLER_LOCAL_CONFIGURATION_PORT_DATABASE_LABEL": "Порт базы данных",
   "INSTALLER_LOCAL_CONFIGURATION_PASSWORD_DATABASE_LABEL": "Пароль базы данных",
   "INSTALLER_LOCAL_CONFIGURATION_PREFIX_DATABASE_DESCRIPTION": "Префикс базы данных позволит предотвратить конфликт наименований таблиц в том случае, если в Вашей базе данных уже имеются другие таблицы. Если префикс не нужен, то оставьте поле пустым.",
   "INSTALLER_LOCAL_CONFIGURATION_PREFIX_DATABASE_LABEL": "Префикс базы данных",

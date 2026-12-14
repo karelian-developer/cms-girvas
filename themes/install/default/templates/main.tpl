@@ -163,6 +163,14 @@
                     <input name="database_name" type="text" class="form__input" value="{CONFIGURATION_DATABASE_NAME}" placeholder="db_name">
                   </td>
                 </tr>
+                <tr class="table__row">
+                  <td class="table__cell cell">
+                    <div class="cell__title">{LANG:INSTALLER_LOCAL_CONFIGURATION_PORT_DATABASE_LABEL}</div>
+                  </td>
+                  <td class="table__cell cell">
+                    <input name="database_port" type="text" class="form__input" value="{CONFIGURATION_DATABASE_PORT}" placeholder="db_port">
+                  </td>
+                </tr>
               </table>
             </form>
           </div>
