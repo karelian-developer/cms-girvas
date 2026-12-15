@@ -1978,7 +1978,7 @@ if (!file_exists(CMS_ROOT_DIRECTORY . '/INSTALLED')) {
 
     $lastNewsBlock = ContentBlock::create($CMSCore, 'lastNews', $lastNewsBlockTexts, $lastNewsBlockMetadata);
     
-    $CMSCore->configurator->insertDatabaseEntryValue('base_template', 'default');
+    $CMSCore->configurator->insertDatabaseEntryValue('base_theme', 'default');
     $CMSCore->configurator->insertDatabaseEntryValue('base_site_title', 'CMS «ГИРВАС»');
     $CMSCore->configurator->insertDatabaseEntryValue('base_engineering_works_status', 'off');
     $CMSCore->configurator->insertDatabaseEntryValue('base_engineering_works_text', '');
