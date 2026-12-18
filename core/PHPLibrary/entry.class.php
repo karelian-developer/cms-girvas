@@ -1094,7 +1094,7 @@ class Entry implements EntityTypeContent
    */
   public function update(array $data) : bool
   {
-    if (!$CMSCore->isComponentEnabled('entries')) {
+    if (!$this->CMSCore->isComponentEnabled('entries')) {
       return null;
     }
 
