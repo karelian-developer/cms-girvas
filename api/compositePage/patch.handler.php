@@ -62,7 +62,7 @@ if ($CMSCore->urlp->getPath(3) === 'block') {
 // ============================================================
 if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
   $compositePage = new CompositePage($CMSCore, (int) $pageID);
-  $compositePage->initData(['texts', 'metadata']);
+  $compositePage->initData(['texts', 'metadata', 'name']);
   
   $pageData = [];
 
