@@ -323,20 +323,11 @@ class PageCompositePage implements InterfacePage
           }
         }
 
-        // Собираем page-обёртку
-        $pageAssembled = ThemeCollector::assemblyFileContent($this->CMSCore->theme, $pageWrapperTemplate, [
-          'PAGE_NAME' => 'compositePage',
-          'PAGE_CONTENT' => ThemeCollector::assemblyFileContent(
-            $this->CMSCore->theme,
-            'templates/page/compositePage.tpl',
-            $templatesAssembled
-          )
-        ]);
-
-        // Собираем main-обёртку
-        $this->assembled = ThemeCollector::assemblyFileContent($this->CMSCore->theme, $mainWrapperTemplate, [
-          'SITE_PAGE' => $pageAssembled
-        ]);
+        $this->assembled = ThemeCollector::assemblyFileContent(
+          $this->CMSCore->theme,
+          'templates/page/compositePage.tpl',
+          $templatesAssembled
+        );
       } else {
         http_response_code(404);
 
