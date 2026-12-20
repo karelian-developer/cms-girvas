@@ -36,8 +36,8 @@ export class PageCompositePage {
     this.searchParams = new URLParser();
 
     /** @type {number|null} */
-    this.compositePageID = this.searchParams.getPathPart(3) !== null
-      ? parseInt(this.searchParams.getPathPart(3), 10)
+    this.compositePageID = this.searchParams.getPathPart(2) !== null
+      ? parseInt(this.searchParams.getPathPart(2), 10)
       : null;
 
     /** @type {Map<number, Object>} */
