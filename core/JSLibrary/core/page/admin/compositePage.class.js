@@ -580,7 +580,7 @@ export class PageCompositePage {
     request.target.data = formData;
     request.target.send().then((data) => {
       if (data && data.statusCode === 1) {
-        blockData.tpl = tplSelectElement.value;
+        blockData.tpl = tplValue;
         blockData.title = titleInputElement.value;
         blockData.content = contentTextareaElement.value;
       }
@@ -849,41 +849,47 @@ export class PageCompositePage {
   showAddBlockModal() {
     const localeData = this.page.core.locales.admin;
 
-    const interactiveModal = new Interactive('modal', {
-      title: 'Добавить блок',
-      content: 'Выберите тип блока и укажите начальные данные.'
-    });
-
-    const formElement = document.createElement('form');
+    // Собираем форму через DOMDocument
+    const doc = document.implementation.createHTMLDocument('');
+    const formElement = doc.createElement('form');
     formElement.classList.add('form');
 
-    // Тип блока (можно тоже сделать через choices, но пока оставим select)
-    const typeSelectElement = document.createElement('select');
+    // --- Select: Тип блока ---
+    const typeSelectElement = doc.createElement('select');
     typeSelectElement.classList.add('input', 'form__input');
     typeSelectElement.setAttribute('name', 'block_type');
     ['text', 'image', 'gallery', 'html'].forEach((type) => {
-      const option = document.createElement('option');
+      const option = doc.createElement('option');
       option.value = type;
       option.textContent = type;
       typeSelectElement.appendChild(option);
     });
+    formElement.appendChild(typeSelectElement);
 
-    const titleInputElement = document.createElement('input');
+    // --- Input: Заголовок блока ---
+    const titleInputElement = doc.createElement('input');
     titleInputElement.classList.add('input', 'form__input');
     titleInputElement.setAttribute('type', 'text');
     titleInputElement.setAttribute('name', 'block_title');
     titleInputElement.setAttribute('placeholder', 'Заголовок блока');
+    formElement.appendChild(titleInputElement);
 
-    const contentTextareaElement = document.createElement('textarea');
+    // --- Textarea: Содержимое блока ---
+    const contentTextareaElement = doc.createElement('textarea');
     contentTextareaElement.classList.add('textarea', 'form__textarea');
     contentTextareaElement.setAttribute('name', 'block_content');
     contentTextareaElement.setAttribute('placeholder', 'Содержимое блока');
-
-    formElement.appendChild(typeSelectElement);
-    formElement.appendChild(titleInputElement);
     formElement.appendChild(contentTextareaElement);
 
-    interactiveModal.target.setContent(formElement.outerHTML);
+    // Сериализуем форму в строку через XMLSerializer (или outerHTML)
+    const formHtml = formElement.outerHTML;
+
+    // Создаём модалку с формой в content
+    const interactiveModal = new Interactive('modal', {
+      title: 'Добавить блок',
+      content: formHtml,
+      description: 'Выберите тип блока и укажите начальные данные.'
+    });
 
     interactiveModal.target.addButton('Добавить', () => {
       const modalFormElement = interactiveModal.target.element.querySelector('form');
@@ -902,7 +908,7 @@ export class PageCompositePage {
       request.target.data = formData;
 
       request.target.send().then((data) => {
-        if (data.statusCode === 1 && data.outputData.hasOwnProperty('block')) {
+        if (data && data.statusCode === 1 && data.outputData.hasOwnProperty('block')) {
           const blockData = data.outputData.block;
           this.blocks.set(blockData.id, blockData);
 
