@@ -849,12 +849,14 @@ export class PageCompositePage {
   showAddBlockModal() {
     const localeData = this.page.core.locales.admin;
 
+    // Создаём модалку с пустым content (или описанием)
     const interactiveModal = new Interactive('modal', {
       title: 'Добавить блок',
-      content: 'Выберите тип блока и укажите начальные данные.'
+      content: '', // пусто — форму вставим позже
+      description: 'Выберите тип блока и укажите начальные данные.'
     });
 
-    // Собираем форму через DOMDocument
+    // Создаём форму через DOMDocument
     const doc = document.implementation.createHTMLDocument('');
     const formElement = doc.createElement('form');
     formElement.classList.add('form');
@@ -886,7 +888,7 @@ export class PageCompositePage {
     contentTextareaElement.setAttribute('placeholder', 'Содержимое блока');
     formElement.appendChild(contentTextareaElement);
 
-    // Собираем модалку (без формы в content)
+    // Кнопки
     interactiveModal.target.addButton('Добавить', () => {
       const modalFormElement = interactiveModal.target.element.querySelector('form');
       if (modalFormElement === null) {
@@ -923,29 +925,25 @@ export class PageCompositePage {
     interactiveModal.assembly();
     document.body.appendChild(interactiveModal.target.element);
 
-    // Ищем элемент с текстом описания (по содержимому)
+    // Находим контейнер для контента внутри модалки и вставляем форму
+    // (если .block-content не находится — ищем по тексту "Выберите тип блока")
     const modalElement = interactiveModal.target.element;
-    let targetContainer = null;
+    let contentContainer = modalElement.querySelector('.block-content');
 
-    // Ищем все div'ы и проверяем, есть ли в них наш текст
-    modalElement.querySelectorAll('div, p').forEach((el) => {
-      if (el.textContent.includes('Выберите тип блока')) {
-        // Берём самый глубокий элемент (без вложенных с тем же текстом)
-        if (targetContainer === null || el.contains(targetContainer)) {
-          targetContainer = el;
+    if (contentContainer === null) {
+      // Ищем элемент с текстом описания
+      modalElement.querySelectorAll('div, p').forEach((el) => {
+        if (el.textContent.includes('Выберите тип блока') && contentContainer === null) {
+          contentContainer = el;
         }
-      }
-    });
+      });
+    }
 
-    if (targetContainer !== null) {
-      // Вариант 1: заменяем текст описания на форму
-      targetContainer.innerHTML = '';
-      targetContainer.appendChild(formElement);
-      
-      // Вариант 2 (если хотите оставить текст и добавить форму после):
-      // targetContainer.parentNode.insertBefore(formElement, targetContainer.nextSibling);
+    if (contentContainer !== null) {
+      contentContainer.innerHTML = '';
+      contentContainer.appendChild(formElement);
     } else {
-      // Фолбэк: добавляем форму в конец модалки (после кнопок)
+      // Фолбэк: вставляем форму в конец модалки
       modalElement.appendChild(formElement);
     }
 
