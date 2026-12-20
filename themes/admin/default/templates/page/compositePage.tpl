@@ -103,20 +103,20 @@
           </div>
         </div>
 
-        <!-- Поле: TPL-шаблон обёртки страницы -->
+                <!-- Поле: TPL-шаблон шапки -->
         <div class="cell grid-table__cell grid-table__cell_text">
           <div class="cell__title">
-            {LANG:PAGE_COMPOSITE_PAGE_INPUT_PAGE_TEMPLATE_LABEL}
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_HEADER_TEMPLATE_LABEL}
           </div>
           <div class="cell__description">
-            {LANG:PAGE_COMPOSITE_PAGE_INPUT_PAGE_TEMPLATE_DESCRIPTION}
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_HEADER_TEMPLATE_DESCRIPTION}
           </div>
         </div>
         <div class="cell grid-table__cell grid-table__cell_data">
-          <input name="compositePage_page_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_PAGE_TEMPLATE}" placeholder="page/landing.tpl" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]tpl$">
+          <input name="compositePage_header_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_HEADER_TEMPLATE}" placeholder="composite/header.tpl" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]tpl$">
         </div>
 
-        <!-- Поле: TPL-шаблон обёртки main -->
+        <!-- Поле: TPL-шаблон main -->
         <div class="cell grid-table__cell grid-table__cell_text">
           <div class="cell__title">
             {LANG:PAGE_COMPOSITE_PAGE_INPUT_MAIN_TEMPLATE_LABEL}
@@ -126,8 +126,22 @@
           </div>
         </div>
         <div class="cell grid-table__cell grid-table__cell_data">
-          <input name="compositePage_main_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_MAIN_TEMPLATE}" placeholder="landingExample.tpl" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]tpl$">
+          <input name="compositePage_main_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_MAIN_TEMPLATE}" placeholder="composite/main.tpl" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]tpl$">
         </div>
+
+        <!-- Поле: TPL-шаблон футера -->
+        <div class="cell grid-table__cell grid-table__cell_text">
+          <div class="cell__title">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_FOOTER_TEMPLATE_LABEL}
+          </div>
+          <div class="cell__description">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_FOOTER_TEMPLATE_DESCRIPTION}
+          </div>
+        </div>
+        <div class="cell grid-table__cell grid-table__cell_data">
+          <input name="compositePage_footer_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_FOOTER_TEMPLATE}" placeholder="composite/footer.tpl" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]tpl$">
+        </div>
+        
         <!-- Редактор блоков -->
         <div class="cell grid-table__cell grid-table__cell_editor" data-element="editor">
           <div class="composite-page__blocks-header">

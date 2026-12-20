@@ -20,6 +20,8 @@
 
 namespace themes\base\default;
 
+use \core\PHPLibrary\CompositePage as CompositePage;
+use \core\PHPLibrary\CompositePages as CompositePages;
 use \core\PHPLibrary\SystemCore\Locale as CMSLocale;
 use \core\PHPLibrary\Theme as Theme;
 use \core\PHPLibrary\ThemeInterface as ThemeInterface;
@@ -70,45 +72,68 @@ final class Core implements ThemeInterfaceCore
     return $this->theme;
   }
 
-    /**
-     * Получить metadata текущей сборной страницы (если мы на ней)
-     *
-     * @return array
-     */
-    private function getCurrentCompositePageMetadata() : array
-    {
-      $urlp = $this->theme->CMSCore->urlp;
-      $pageName = $urlp->getPath(1);
+  /**
+   * Получить metadata текущей сборной страницы (если мы на ней)
+   *
+   * @return array
+   */
+  private function getCurrentCompositePageMetadata() : array
+  {
+    $urlp = $this->theme->CMSCore->urlp;
+    $pageName = $urlp->getPath(1);
 
-      // Главная страница: getPath(1) = null, getPath(0) = 'composite'
-      $isComposite = ($urlp->getPath(0) === 'composite');
-      $isHomeComposite = ($urlp->getPath(0) === null && $urlp->getPath(1) === null);
+    $isComposite = ($urlp->getPath(0) === 'composite');
+    $isHomeComposite = ($urlp->getPath(0) === null && $urlp->getPath(1) === null);
 
-      if (!$isComposite && !$isHomeComposite) {
-        return [];
-      }
-
-      if ($isComposite && $pageName !== null) {
-        $name = urldecode($pageName);
-      } else {
-        // Главная — ищем isHomePage
-        $homePage = \core\PHPLibrary\CompositePages::getHomePage($this->theme->CMSCore);
-        if ($homePage === null) {
-          return [];
-        }
-        $homePage->initData(['metadata']);
-        return json_decode($homePage->metadata ?? '{}', true) ?: [];
-      }
-
-      if (!\core\PHPLibrary\CompositePage::existsByName($this->theme->CMSCore, $name)) {
-        return [];
-      }
-
-      $page = \core\PHPLibrary\CompositePage::getByName($this->theme->CMSCore, $name);
-      $page->initData(['metadata']);
-
-      return json_decode($page->metadata ?? '{}', true) ?: [];
+    if (!$isComposite && !$isHomeComposite) {
+      return [];
     }
+
+    if ($isComposite && $pageName !== null) {
+      $name = urldecode($pageName);
+    } else {
+      $homePage = CompositePages::getHomePage($this->theme->CMSCore);
+      if ($homePage === null) {
+        return [];
+      }
+      $homePage->initData(['metadata']);
+      return json_decode($homePage->metadata ?? '{}', true) ?: [];
+    }
+
+    if (!CompositePage::existsByName($this->theme->CMSCore, $name)) {
+      return [];
+    }
+
+    $page = CompositePage::getByName($this->theme->CMSCore, $name);
+    $page->initData(['metadata']);
+
+    return json_decode($page->metadata ?? '{}', true) ?: [];
+  }
+
+  /**
+   * Получить путь до кастомного шаблона для сборной страницы
+   *
+   * @param string $defaultTemplate  Дефолтный путь (например, 'templates/header.tpl')
+   * @param string $metadataKey      Ключ в metadata (например, 'headerTemplate')
+   * @param array  $metadata         Metadata страницы
+   *
+   * @return string
+   */
+  private function resolveCompositeTemplate(string $defaultTemplate, string $metadataKey, array $metadata) : string
+  {
+    if (empty($metadata[$metadataKey])) {
+      return $defaultTemplate;
+    }
+
+    $custom = 'templates/' . ltrim($metadata[$metadataKey], '/');
+    $customAbsolute = CMS_ROOT_DIRECTORY . '/' . $this->theme->getURL() . '/' . $custom;
+
+    if (file_exists($customAbsolute)) {
+      return $custom;
+    }
+
+    return $defaultTemplate;
+  }
 
   /**
    * Сборка стартовой страницы
@@ -146,7 +171,10 @@ final class Core implements ThemeInterfaceCore
    */
   public function assemblyHeader(array $themeVars = []) : string
   {
-    return ThemeCollector::assemblyFileContent($this->theme, 'templates/header.tpl', $themeVars);
+    $metadata = $this->getCurrentCompositePageMetadata();
+    $template = $this->resolveCompositeTemplate('templates/header.tpl', 'headerTemplate', $metadata);
+
+    return ThemeCollector::assemblyFileContent($this->theme, $template, $themeVars);
   }
   
   /**
@@ -161,23 +189,13 @@ final class Core implements ThemeInterfaceCore
     $this->theme->CMSCore->initPage($this->theme->CMSCore->urlp->getPathString());
     $sitePage = $this->theme->CMSCore->getInitedPage();
     $sitePage->assembly();
-    
+
     $themeVars['SITE_PAGE'] = ThemeCollector::assembly($sitePage->assembled, []);
 
-    // === Проверяем, задан ли кастомный mainTemplate для сборной страницы ===
-    $mainTemplate = 'main.tpl';
-
     $metadata = $this->getCurrentCompositePageMetadata();
-    if (!empty($metadata['mainTemplate'])) {
-      $custom = 'templates/' . ltrim($metadata['mainTemplate'], '/');
-      $customAbsolute = CMS_ROOT_DIRECTORY . '/' . $this->theme->getURL() . '/' . $custom;
+    $template = $this->resolveCompositeTemplate('templates/main.tpl', 'mainTemplate', $metadata);
 
-      if (file_exists($customAbsolute)) {
-        $mainTemplate = $custom;
-      }
-    }
-
-    return ThemeCollector::assemblyFileContent($this->theme, $mainTemplate, $themeVars);
+    return ThemeCollector::assemblyFileContent($this->theme, $template, $themeVars);
   }
   
   /**
@@ -189,7 +207,10 @@ final class Core implements ThemeInterfaceCore
    */
   public function assemblyFooter(array $themeVars = []) : string
   {
-    return ThemeCollector::assemblyFileContent($this->theme, 'templates/footer.tpl', $themeVars);
+    $metadata = $this->getCurrentCompositePageMetadata();
+    $template = $this->resolveCompositeTemplate('templates/footer.tpl', 'footerTemplate', $metadata);
+
+    return ThemeCollector::assemblyFileContent($this->theme, $template, $themeVars);
   }
   
   /**
@@ -332,21 +353,34 @@ final class Core implements ThemeInterfaceCore
         ? $this->assemblyExitLink($localeData)
         : '';
 
+      $metadata = $this->getCurrentCompositePageMetadata();
+
+      // Если задан documentTemplate — используем его вместо assemblyDocument()
+      $documentTemplate = 'templates/html.tpl'; // или другой дефолт
+
+      if (!empty($metadata['documentTemplate'])) {
+        $customDocument = 'templates/' . ltrim($metadata['documentTemplate'], '/');
+        $customDocumentAbsolute = CMS_ROOT_DIRECTORY . '/' . $this->theme->getURL() . '/' . $customDocument;
+
+        if (file_exists($customDocumentAbsolute)) {
+          $documentTemplate = $customDocument;
+        }
+      }
+
       /** @var string $this->assembled Итоговый шаблон в виде строки */
-      $this->assembled = ThemeCollector::assembly(
-        $this->assemblyDocument(),
-        [
-          'SITE_HEADER' => $this->assemblyHeader(
-            [
-              'NAVIGATION_PROFILE_LINK' => $profileLink,
-              'NAVIGATION_REGISTRATION_LINK' => $registrationLink,
-              'NAVIGATION_EXIT_LINK' => $exitLink
-            ]
-          ),
-          'SITE_MAIN' => $this->assemblyMain(),
-          'SITE_FOOTER' => $this->assemblyFooter()
-        ]
-      );
+      $documentContent = ThemeCollector::assemblyFileContent($this->theme, $documentTemplate, [
+        'SITE_HEADER' => $this->assemblyHeader(
+          [
+            'NAVIGATION_PROFILE_LINK' => $profileLink,
+            'NAVIGATION_REGISTRATION_LINK' => $registrationLink,
+            'NAVIGATION_EXIT_LINK' => $exitLink
+          ]
+        ),
+        'SITE_MAIN' => $this->assemblyMain(),
+        'SITE_FOOTER' => $this->assemblyFooter()
+      ]);
+
+      $this->assembled = $documentContent;
     } else {
       $CMSConfigEngineeringWorksText = $CMSConfigurator->getDatabaseEntryValue('base_engineering_works_text');
 

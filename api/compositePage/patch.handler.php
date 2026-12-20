@@ -120,13 +120,16 @@ if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
     $pageData['metadata'] = [];
   }
 
-  // Шаблоны обёрток
-  if (isset($_PATCH['compositePage_page_template'])) {
-    $pageData['metadata']['pageTemplate'] = trim($_PATCH['compositePage_page_template']);
+  if (isset($_PATCH['compositePage_header_template'])) {
+    $pageData['metadata']['headerTemplate'] = trim($_PATCH['compositePage_header_template']);
   }
-  
+
   if (isset($_PATCH['compositePage_main_template'])) {
     $pageData['metadata']['mainTemplate'] = trim($_PATCH['compositePage_main_template']);
+  }
+  
+  if (isset($_PATCH['compositePage_footer_template'])) {
+    $pageData['metadata']['footerTemplate'] = trim($_PATCH['compositePage_footer_template']);
   }
 
   $pageData['metadata']['isHomePage'] = (bool) ($_PATCH['compositePage_is_home'] ?? false);

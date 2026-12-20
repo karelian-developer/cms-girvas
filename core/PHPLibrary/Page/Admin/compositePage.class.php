@@ -239,13 +239,14 @@ class PageCompositePage implements InterfacePage
     }
 
     $metadata = [];
-    
+
     if ($compositePage !== null && property_exists($compositePage, 'metadata')) {
       $metadata = json_decode($compositePage->metadata, true) ?: [];
     }
 
-    $pageTemplate = $metadata['pageTemplate'] ?? '';
+    $headerTemplate = $metadata['headerTemplate'] ?? '';
     $mainTemplate = $metadata['mainTemplate'] ?? '';
+    $footerTemplate = $metadata['footerTemplate'] ?? '';
     
     // Значения по умолчанию
     $isHomePage = !empty($metadata['isHomePage']);
@@ -387,20 +388,16 @@ class PageCompositePage implements InterfacePage
       );
     }
 
-    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_PAGE_TEMPLATE')) {
-      ThemeCollector::addTemplateVariable(
-        $templatesAssembled,
-        'COMPOSITE_PAGE_PAGE_TEMPLATE',
-        htmlspecialchars($pageTemplate, ENT_QUOTES, 'UTF-8')
-      );
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_HEADER_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_HEADER_TEMPLATE', htmlspecialchars($headerTemplate, ENT_QUOTES, 'UTF-8'));
+    }
+    
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_MAIN_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_MAIN_TEMPLATE', htmlspecialchars($mainTemplate, ENT_QUOTES, 'UTF-8'));
     }
 
-    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_MAIN_TEMPLATE')) {
-      ThemeCollector::addTemplateVariable(
-        $templatesAssembled,
-        'COMPOSITE_PAGE_MAIN_TEMPLATE',
-        htmlspecialchars($mainTemplate, ENT_QUOTES, 'UTF-8')
-      );
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_FOOTER_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_FOOTER_TEMPLATE', htmlspecialchars($footerTemplate, ENT_QUOTES, 'UTF-8'));
     }
 
     $blocks = $compositePage !== null ? $compositePage->getBlocks() : [];
