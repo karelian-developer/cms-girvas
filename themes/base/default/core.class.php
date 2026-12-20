@@ -70,6 +70,46 @@ final class Core implements ThemeInterfaceCore
     return $this->theme;
   }
 
+    /**
+     * Получить metadata текущей сборной страницы (если мы на ней)
+     *
+     * @return array
+     */
+    private function getCurrentCompositePageMetadata() : array
+    {
+      $urlp = $this->theme->CMSCore->urlp;
+      $pageName = $urlp->getPath(1);
+
+      // Главная страница: getPath(1) = null, getPath(0) = 'composite'
+      $isComposite = ($urlp->getPath(0) === 'composite');
+      $isHomeComposite = ($urlp->getPath(0) === null && $urlp->getPath(1) === null);
+
+      if (!$isComposite && !$isHomeComposite) {
+        return [];
+      }
+
+      if ($isComposite && $pageName !== null) {
+        $name = urldecode($pageName);
+      } else {
+        // Главная — ищем isHomePage
+        $homePage = \core\PHPLibrary\CompositePages::getHomePage($this->theme->CMSCore);
+        if ($homePage === null) {
+          return [];
+        }
+        $homePage->initData(['metadata']);
+        return json_decode($homePage->metadata ?? '{}', true) ?: [];
+      }
+
+      if (!\core\PHPLibrary\CompositePage::existsByName($this->theme->CMSCore, $name)) {
+        return [];
+      }
+
+      $page = \core\PHPLibrary\CompositePage::getByName($this->theme->CMSCore, $name);
+      $page->initData(['metadata']);
+
+      return json_decode($page->metadata ?? '{}', true) ?: [];
+    }
+
   /**
    * Сборка стартовой страницы
    * 
@@ -124,7 +164,20 @@ final class Core implements ThemeInterfaceCore
     
     $themeVars['SITE_PAGE'] = ThemeCollector::assembly($sitePage->assembled, []);
 
-    return ThemeCollector::assemblyFileContent($this->theme, 'templates/main.tpl', $themeVars);
+    // === Проверяем, задан ли кастомный mainTemplate для сборной страницы ===
+    $mainTemplate = 'main.tpl';
+
+    $metadata = $this->getCurrentCompositePageMetadata();
+    if (!empty($metadata['mainTemplate'])) {
+      $custom = 'templates/' . ltrim($metadata['mainTemplate'], '/');
+      $customAbsolute = CMS_ROOT_DIRECTORY . '/' . $this->theme->getURL() . '/' . $custom;
+
+      if (file_exists($customAbsolute)) {
+        $mainTemplate = $custom;
+      }
+    }
+
+    return ThemeCollector::assemblyFileContent($this->theme, $mainTemplate, $themeVars);
   }
   
   /**
