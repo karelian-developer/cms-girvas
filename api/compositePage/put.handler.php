@@ -116,6 +116,15 @@ if (!$pageID) {
     'urlPrefixEnabled' => (bool) ($_PUT['compositePage_url_prefix'] ?? false),
   ];
 
+  // Шаблоны обёрток
+  if (isset($_PUT['compositePage_page_template'])) {
+    $metadata['pageTemplate'] = trim($_PUT['compositePage_page_template']);
+  }
+  
+  if (isset($_PUT['compositePage_main_template'])) {
+    $metadata['mainTemplate'] = trim($_PUT['compositePage_main_template']);
+  }
+
   $compositePage = CompositePage::create($CMSCore, $name, 1, $texts, $metadata);
 
   $compositePage = CompositePage::create($CMSCore, $name, 1, $texts);

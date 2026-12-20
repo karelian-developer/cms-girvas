@@ -102,6 +102,32 @@
             <label class="checkbox-container__label form__label" for="compositePageUrlPrefixCheckbox"></label>
           </div>
         </div>
+
+        <!-- Поле: TPL-шаблон обёртки страницы -->
+        <div class="cell grid-table__cell grid-table__cell_text">
+          <div class="cell__title">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_PAGE_TEMPLATE_LABEL}
+          </div>
+          <div class="cell__description">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_PAGE_TEMPLATE_DESCRIPTION}
+          </div>
+        </div>
+        <div class="cell grid-table__cell grid-table__cell_data">
+          <input name="compositePage_page_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_PAGE_TEMPLATE}" placeholder="page/landing.tpl" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]tpl$">
+        </div>
+
+        <!-- Поле: TPL-шаблон обёртки main -->
+        <div class="cell grid-table__cell grid-table__cell_text">
+          <div class="cell__title">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_MAIN_TEMPLATE_LABEL}
+          </div>
+          <div class="cell__description">
+            {LANG:PAGE_COMPOSITE_PAGE_INPUT_MAIN_TEMPLATE_DESCRIPTION}
+          </div>
+        </div>
+        <div class="cell grid-table__cell grid-table__cell_data">
+          <input name="compositePage_main_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_MAIN_TEMPLATE}" placeholder="landingExample.tpl" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]tpl$">
+        </div>
         <!-- Редактор блоков -->
         <div class="cell grid-table__cell grid-table__cell_editor" data-element="editor">
           <div class="composite-page__blocks-header">

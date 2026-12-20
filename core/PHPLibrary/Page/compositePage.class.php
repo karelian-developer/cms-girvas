@@ -299,13 +299,43 @@ class PageCompositePage implements InterfacePage
           ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_BLOCKS', $this->assemblyBlocks($localeName));
         }
 
-        $this->assembled = ThemeCollector::assemblyFileContent($this->CMSCore->theme, 'templates/page.tpl', [
+        // Определяем обёртку page (по умолчанию — page.tpl)
+        $pageWrapperTemplate = 'templates/page.tpl';
+        $mainWrapperTemplate = 'templates/main.tpl';
+
+        $metadata = json_decode($compositePage->metadata ?? '{}', true) ?: [];
+
+        if (!empty($metadata['pageTemplate'])) {
+          $customPageTemplate = 'templates/' . ltrim($metadata['pageTemplate'], '/');
+          $customPageTemplateAbsolute = CMS_ROOT_DIRECTORY . '/' . $this->CMSCore->theme->getURL() . '/' . $customPageTemplate;
+
+          if (file_exists($customPageTemplateAbsolute)) {
+            $pageWrapperTemplate = $customPageTemplate;
+          }
+        }
+
+        if (!empty($metadata['mainTemplate'])) {
+          $customMainTemplate = 'templates/' . ltrim($metadata['mainTemplate'], '/');
+          $customMainTemplateAbsolute = CMS_ROOT_DIRECTORY . '/' . $this->CMSCore->theme->getURL() . '/' . $customMainTemplate;
+
+          if (file_exists($customMainTemplateAbsolute)) {
+            $mainWrapperTemplate = $customMainTemplate;
+          }
+        }
+
+        // Собираем page-обёртку
+        $pageAssembled = ThemeCollector::assemblyFileContent($this->CMSCore->theme, $pageWrapperTemplate, [
           'PAGE_NAME' => 'compositePage',
           'PAGE_CONTENT' => ThemeCollector::assemblyFileContent(
             $this->CMSCore->theme,
             'templates/page/compositePage.tpl',
             $templatesAssembled
           )
+        ]);
+
+        // Собираем main-обёртку
+        $this->assembled = ThemeCollector::assemblyFileContent($this->CMSCore->theme, $mainWrapperTemplate, [
+          'SITE_PAGE' => $pageAssembled
         ]);
       } else {
         http_response_code(404);

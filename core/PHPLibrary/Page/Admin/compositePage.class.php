@@ -238,11 +238,14 @@ class PageCompositePage implements InterfacePage
       }
     }
 
-    // Читаем metadata для чекбоксов
     $metadata = [];
+    
     if ($compositePage !== null && property_exists($compositePage, 'metadata')) {
       $metadata = json_decode($compositePage->metadata, true) ?: [];
     }
+
+    $pageTemplate = $metadata['pageTemplate'] ?? '';
+    $mainTemplate = $metadata['mainTemplate'] ?? '';
     
     // Значения по умолчанию
     $isHomePage = !empty($metadata['isHomePage']);
@@ -381,6 +384,22 @@ class PageCompositePage implements InterfacePage
         $templatesAssembled,
         'COMPOSITE_PAGE_URL_PREFIX_VALUE',
         $urlPrefixEnabled ? '1' : '0'
+      );
+    }
+
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_PAGE_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable(
+        $templatesAssembled,
+        'COMPOSITE_PAGE_PAGE_TEMPLATE',
+        htmlspecialchars($pageTemplate, ENT_QUOTES, 'UTF-8')
+      );
+    }
+
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_MAIN_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable(
+        $templatesAssembled,
+        'COMPOSITE_PAGE_MAIN_TEMPLATE',
+        htmlspecialchars($mainTemplate, ENT_QUOTES, 'UTF-8')
       );
     }
 
