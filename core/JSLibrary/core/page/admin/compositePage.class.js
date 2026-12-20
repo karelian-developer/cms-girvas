@@ -849,6 +849,11 @@ export class PageCompositePage {
   showAddBlockModal() {
     const localeData = this.page.core.locales.admin;
 
+    const interactiveModal = new Interactive('modal', {
+      title: 'Добавить блок',
+      content: 'Выберите тип блока и укажите начальные данные.'
+    });
+
     // Собираем форму через DOMDocument
     const doc = document.implementation.createHTMLDocument('');
     const formElement = doc.createElement('form');
@@ -881,16 +886,7 @@ export class PageCompositePage {
     contentTextareaElement.setAttribute('placeholder', 'Содержимое блока');
     formElement.appendChild(contentTextareaElement);
 
-    // Сериализуем форму в строку через XMLSerializer (или outerHTML)
-    const formHtml = formElement.outerHTML;
-
-    // Создаём модалку с формой в content
-    const interactiveModal = new Interactive('modal', {
-      title: 'Добавить блок',
-      content: formHtml,
-      description: 'Выберите тип блока и укажите начальные данные.'
-    });
-
+    // Собираем модалку (без формы в content)
     interactiveModal.target.addButton('Добавить', () => {
       const modalFormElement = interactiveModal.target.element.querySelector('form');
       if (modalFormElement === null) {
@@ -926,6 +922,17 @@ export class PageCompositePage {
 
     interactiveModal.assembly();
     document.body.appendChild(interactiveModal.target.element);
+
+    // === Вставляем форму в .block-content модалки (как DOM-элемент) ===
+    const modalContent = interactiveModal.target.element.querySelector('.block-content');
+    if (modalContent !== null) {
+      // Очищаем текстовое описание (если не нужно)
+      // modalContent.innerHTML = '';
+      
+      // Вставляем форму
+      modalContent.appendChild(formElement);
+    }
+
     interactiveModal.target.show();
   }
 
