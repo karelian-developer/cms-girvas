@@ -923,14 +923,30 @@ export class PageCompositePage {
     interactiveModal.assembly();
     document.body.appendChild(interactiveModal.target.element);
 
-    // === Вставляем форму в .block-content модалки (как DOM-элемент) ===
-    const modalContent = interactiveModal.target.element.querySelector('.block-content');
-    if (modalContent !== null) {
-      // Очищаем текстовое описание (если не нужно)
-      // modalContent.innerHTML = '';
+    // Ищем элемент с текстом описания (по содержимому)
+    const modalElement = interactiveModal.target.element;
+    let targetContainer = null;
+
+    // Ищем все div'ы и проверяем, есть ли в них наш текст
+    modalElement.querySelectorAll('div, p').forEach((el) => {
+      if (el.textContent.includes('Выберите тип блока')) {
+        // Берём самый глубокий элемент (без вложенных с тем же текстом)
+        if (targetContainer === null || el.contains(targetContainer)) {
+          targetContainer = el;
+        }
+      }
+    });
+
+    if (targetContainer !== null) {
+      // Вариант 1: заменяем текст описания на форму
+      targetContainer.innerHTML = '';
+      targetContainer.appendChild(formElement);
       
-      // Вставляем форму
-      modalContent.appendChild(formElement);
+      // Вариант 2 (если хотите оставить текст и добавить форму после):
+      // targetContainer.parentNode.insertBefore(formElement, targetContainer.nextSibling);
+    } else {
+      // Фолбэк: добавляем форму в конец модалки (после кнопок)
+      modalElement.appendChild(formElement);
     }
 
     interactiveModal.target.show();
