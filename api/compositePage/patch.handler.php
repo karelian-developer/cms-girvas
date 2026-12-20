@@ -65,6 +65,22 @@ if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
   $compositePage->initData(['texts', 'metadata']);
   
   $pageData = [];
+
+  // Обработка технического наименования (name)
+  if (isset($_PATCH['compositePage_name'])) {
+    $newName = trim($_PATCH['compositePage_name']);
+    $currentName = $compositePage->getName();
+
+    if ($newName !== '' && $newName !== $currentName) {
+      if (CompositePage::existsByName($CMSCore, $newName)) {
+        $handlerMessage = 'Страница с таким наименованием уже существует.';
+        $handlerStatusCode = 0;
+        return;
+      }
+
+      $pageData['name'] = $newName;
+    }
+  }
   
   // Обработка кнопки "Опубликовать"
   if (isset($_PATCH['compositePage_is_published'])) {

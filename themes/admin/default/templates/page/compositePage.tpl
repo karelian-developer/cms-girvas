@@ -103,7 +103,7 @@
           </div>
         </div>
 
-                <!-- Поле: TPL-шаблон шапки -->
+        <!-- Поле: TPL-шаблон шапки -->
         <div class="cell grid-table__cell grid-table__cell_text">
           <div class="cell__title">
             {LANG:PAGE_COMPOSITE_PAGE_INPUT_HEADER_TEMPLATE_LABEL}
@@ -141,7 +141,7 @@
         <div class="cell grid-table__cell grid-table__cell_data">
           <input name="compositePage_footer_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_FOOTER_TEMPLATE}" placeholder="composite/footer.tpl" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]tpl$">
         </div>
-        
+
         <!-- Редактор блоков -->
         <div class="cell grid-table__cell grid-table__cell_editor" data-element="editor">
           <div class="composite-page__blocks-header">
