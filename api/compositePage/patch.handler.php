@@ -22,22 +22,7 @@ if (isset($_PATCH['block_ids'])) {
 }
 
 // ============================================================
-// 1. СОРТИРОВКА БЛОКОВ (DROP)
-// ============================================================
-if ($CMSCore->urlp->getPath(3) === 'blocks' && $CMSCore->urlp->getPath(4) === 'reorder') {
-  $blockIDs = json_decode($_PATCH['block_ids'] ?? '[]', true);
-  if (is_array($blockIDs) && CompositePageBlock::reorder($CMSCore, (int)$pageID, $blockIDs)) {
-    $handlerMessage = 'Порядок сохранен.';
-    $handlerStatusCode = 1;
-  } else {
-    $handlerMessage = 'Ошибка сохранения порядка.';
-    $handlerStatusCode = 0;
-  }
-  return;
-}
-
-// ============================================================
-// 2. СОХРАНЕНИЕ ОТДЕЛЬНОГО БЛОКА
+// 1. СОХРАНЕНИЕ ОТДЕЛЬНОГО БЛОКА
 // ============================================================
 if ($CMSCore->urlp->getPath(3) === 'block') {
   $blockID = (int) $CMSCore->urlp->getPath(4);
@@ -73,7 +58,7 @@ if ($CMSCore->urlp->getPath(3) === 'block') {
 }
 
 // ============================================================
-// 3. ОБНОВЛЕНИЕ САМОЙ СТРАНИЦЫ (Тексты, SEO, Публикация)
+// 2. ОБНОВЛЕНИЕ САМОЙ СТРАНИЦЫ (Тексты, SEO, Публикация)
 // ============================================================
 if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
   $compositePage = new CompositePage($CMSCore, (int) $pageID);
@@ -127,7 +112,7 @@ if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
   if (isset($_PATCH['compositePage_main_template'])) {
     $pageData['metadata']['mainTemplate'] = trim($_PATCH['compositePage_main_template']);
   }
-  
+
   if (isset($_PATCH['compositePage_footer_template'])) {
     $pageData['metadata']['footerTemplate'] = trim($_PATCH['compositePage_footer_template']);
   }
