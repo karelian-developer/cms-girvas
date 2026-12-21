@@ -12,6 +12,7 @@
   "PAGE_PAGE_STATIC_SIDEBAR_BLOCK_PERSONAL_TEMPLATE_TIP": "markdown/page/content/pageStatic/sidebarPersonalTemplateTip.md",
   "PAGE_PAGE_STATIC_SIDEBAR_BLOCK_SCHEDULER_TIP": "markdown/page/content/pageStatic/sidebarSchedulerTip.md",
   "PAGE_PAGE_STATIC_SIDEBAR_BLOCK_SEO_ANALYZER_TIP": "markdown/page/content/pageStatic/sidebarSEOAnalyzerTip.md",
+  "PAGE_COMPOSITE_PAGE_SIDEBAR_BLOCK_SCHEDULER_TIP": "markdown/page/content/compositePage/sidebarSchedulerTip.md",
   "PAGE_REPORTS_SIDEBAR_BLOCK_ABOUT_DESCRIPTION": "markdown/page/content/reports/sidebarAboutContent.md",
   "PAGE_SETTINGS_SETTING_SECURITY_RESTRICTING_ACCESS_TO_AP_BY_IP_DESCRIPTION": "markdown/page/settings/security/restrictingAccessToAPByIPDescription.md",
   "PAGE_USERS_CONSENTS_SIDEBAR_BLOCK_ABOUT_DESCRIPTION": "markdown/page/users/consents/sidebarAboutContent.md"
