@@ -58,8 +58,8 @@ $compositePage->initData(['*']);
 $localeName = $_GET['locale'] ?? $CMSCore->locale->getName();
 
 // Получаем список доступных TPL-шаблонов из папки compositePage/blocks
-$themeBaseName = $CMSCore->configurator->existsDatabaseEntryValue('base_template')
-  ? $CMSCore->configurator->getDatabaseEntryValue('base_template')
+$themeBaseName = $CMSCore->configurator->existsDatabaseEntryValue('base_theme')
+  ? $CMSCore->configurator->getDatabaseEntryValue('base_theme')
   : 'default';
 
 $availableTpls = [];

@@ -139,8 +139,8 @@ class PageCompositePage implements InterfacePage
    */
   private function getAvailableBlockTemplates() : array
   {
-    $themeName = $this->CMSCore->configurator->existsDatabaseEntryValue('base_template')
-      ? $this->CMSCore->configurator->getDatabaseEntryValue('base_template')
+    $themeName = $this->CMSCore->configurator->existsDatabaseEntryValue('base_theme')
+      ? $this->CMSCore->configurator->getDatabaseEntryValue('base_theme')
       : 'default';
 
     // Ищем в теме сайта (base)
