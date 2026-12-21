@@ -122,10 +122,6 @@ if (!$pageID) {
   if (isset($_PUT['compositePage_footer_css_template'])) {
     $metadata['footerCssTemplate'] = trim($_PUT['compositePage_footer_css_template']);
   }
-  
-  if (isset($_PUT['compositePage_navigation_css_template'])) {
-    $metadata['navigationCssTemplate'] = trim($_PUT['compositePage_navigation_css_template']);
-  }
 
   $compositePage = CompositePage::create($CMSCore, $name, 1, $texts, $metadata);
 

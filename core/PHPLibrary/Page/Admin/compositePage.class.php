@@ -252,7 +252,6 @@ class PageCompositePage implements InterfacePage
     $headerCssTemplate = $metadata['headerCssTemplate'] ?? '';
     $mainCssTemplate = $metadata['mainCssTemplate'] ?? '';
     $footerCssTemplate = $metadata['footerCssTemplate'] ?? '';
-    $navigationCssTemplate = $metadata['navigationCssTemplate'] ?? '';
     
     // Значения по умолчанию
     $isHomePage = !empty($metadata['isHomePage']);
@@ -420,10 +419,6 @@ class PageCompositePage implements InterfacePage
 
     if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_FOOTER_CSS_TEMPLATE')) {
       ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_FOOTER_CSS_TEMPLATE', htmlspecialchars($footerCssTemplate, ENT_QUOTES, 'UTF-8'));
-    }
-
-    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_NAVIGATION_CSS_TEMPLATE')) {
-      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_NAVIGATION_CSS_TEMPLATE', htmlspecialchars($navigationCssTemplate, ENT_QUOTES, 'UTF-8'));
     }
 
     $blocks = $compositePage !== null ? $compositePage->getBlocks() : [];

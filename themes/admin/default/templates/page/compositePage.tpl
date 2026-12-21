@@ -194,19 +194,6 @@
           <input name="compositePage_footer_css_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_FOOTER_CSS_TEMPLATE}" placeholder="composite/exampleLanding/footer.css" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]css$">
         </div>
 
-        <!-- Поле: CSS для navigation -->
-        <div class="cell grid-table__cell grid-table__cell_text">
-          <div class="cell__title">
-            {LANG:PAGE_COMPOSITE_PAGE_INPUT_NAVIGATION_CSS_TEMPLATE_LABEL}
-          </div>
-          <div class="cell__description">
-            {LANG:PAGE_COMPOSITE_PAGE_INPUT_NAVIGATION_CSS_TEMPLATE_DESCRIPTION}
-          </div>
-        </div>
-        <div class="cell grid-table__cell grid-table__cell_data">
-          <input name="compositePage_navigation_css_template" type="text" class="input form__input form__input_text" value="{COMPOSITE_PAGE_NAVIGATION_CSS_TEMPLATE}" placeholder="composite/exampleLanding/navigation.css" pattern="^(?!.*(\.\./|\./))[a-zA-Z0-9_\/\-]+[.]css$">
-        </div>
-
         <!-- Редактор блоков -->
         <div class="cell grid-table__cell grid-table__cell_editor" data-element="editor">
           <div class="composite-page__blocks-header">
