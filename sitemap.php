@@ -9,6 +9,7 @@
  */
 
 use \core\PHPLibrary\Entries as Entries;
+use \core\PHPLibrary\CompositePages as CompositePages;
 use \core\PHPLibrary\Pages as StaticPages;
 use \core\PHPLibrary\SitemapBuilder as SitemapBuilder;
 use \core\PHPLibrary\SitemapImagesBuilder as SitemapImagesBuilder;
@@ -71,6 +72,33 @@ if (defined('IS_NOT_HACKED')) {
               if (!empty($pageStatic->getTitle($localeName)) && !empty($pageStatic->getDescription($localeName)) && !empty($pageStatic->getContent($localeName))) {
                 $pageURL = sprintf('https://%s/page/%s?locale=%s', $CMSConfigDomain, $pageStatic->getName(), $localeName);
                 $sitemapBuilder->addURL($pageURL, $pageStatic->getUpdatedUnixTimestamp(), 'weekly', 0.8);
+              }
+            }
+          }
+        }
+      }
+
+      if ($CMSCore->isComponentEnabled('compositePages')) {
+        $compositePages = new CompositePages($CMSCore);
+
+        foreach ($compositePages->getAll() as $compositePage) {
+          $compositePage->initData(['name', 'updatedUnixTimestamp', 'metadata', 'texts']);
+
+          if ($compositePage->isPublished()) {
+            $metadata = json_decode($compositePage->metadata ?? '{}', true) ?: [];
+
+            foreach ($CMSLocalesNames as $index => $localeName) {
+              if (!empty($compositePage->getTitle($localeName)) || !empty($compositePage->getSEODescription($localeName))) {
+                // Определяем URL с учётом isHomePage / urlPrefixEnabled
+                if (!empty($metadata['isHomePage'])) {
+                  $pageURL = sprintf('https://%s/?locale=%s', $CMSConfigDomain, $localeName);
+                } elseif (isset($metadata['urlPrefixEnabled']) && !$metadata['urlPrefixEnabled']) {
+                  $pageURL = sprintf('https://%s/%s?locale=%s', $CMSConfigDomain, $compositePage->getName(), $localeName);
+                } else {
+                  $pageURL = sprintf('https://%s/composite/%s?locale=%s', $CMSConfigDomain, $compositePage->getName(), $localeName);
+                }
+
+                $sitemapBuilder->addURL($pageURL, $compositePage->getUpdatedUnixTimestamp(), 'weekly', 0.8);
               }
             }
           }
