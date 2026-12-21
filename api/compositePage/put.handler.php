@@ -107,6 +107,26 @@ if (!$pageID) {
     $metadata['footerTemplate'] = trim($_PUT['compositePage_footer_template']);
   }
 
+  if (isset($_PUT['compositePage_css_template'])) {
+    $metadata['cssTemplate'] = trim($_PUT['compositePage_css_template']);
+  }
+
+  if (isset($_PUT['compositePage_header_css_template'])) {
+    $metadata['headerCssTemplate'] = trim($_PUT['compositePage_header_css_template']);
+  }
+
+  if (isset($_PUT['compositePage_main_css_template'])) {
+    $metadata['mainCssTemplate'] = trim($_PUT['compositePage_main_css_template']);
+  }
+
+  if (isset($_PUT['compositePage_footer_css_template'])) {
+    $metadata['footerCssTemplate'] = trim($_PUT['compositePage_footer_css_template']);
+  }
+  
+  if (isset($_PUT['compositePage_navigation_css_template'])) {
+    $metadata['navigationCssTemplate'] = trim($_PUT['compositePage_navigation_css_template']);
+  }
+
   $compositePage = CompositePage::create($CMSCore, $name, 1, $texts, $metadata);
 
   if ($compositePage) {

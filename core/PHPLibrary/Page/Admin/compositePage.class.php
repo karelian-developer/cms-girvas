@@ -247,6 +247,12 @@ class PageCompositePage implements InterfacePage
     $headerTemplate = $metadata['headerTemplate'] ?? '';
     $mainTemplate = $metadata['mainTemplate'] ?? '';
     $footerTemplate = $metadata['footerTemplate'] ?? '';
+
+    $cssTemplate = $metadata['cssTemplate'] ?? '';
+    $headerCssTemplate = $metadata['headerCssTemplate'] ?? '';
+    $mainCssTemplate = $metadata['mainCssTemplate'] ?? '';
+    $footerCssTemplate = $metadata['footerCssTemplate'] ?? '';
+    $navigationCssTemplate = $metadata['navigationCssTemplate'] ?? '';
     
     // Значения по умолчанию
     $isHomePage = !empty($metadata['isHomePage']);
@@ -391,13 +397,33 @@ class PageCompositePage implements InterfacePage
     if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_HEADER_TEMPLATE')) {
       ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_HEADER_TEMPLATE', htmlspecialchars($headerTemplate, ENT_QUOTES, 'UTF-8'));
     }
-    
+
     if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_MAIN_TEMPLATE')) {
       ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_MAIN_TEMPLATE', htmlspecialchars($mainTemplate, ENT_QUOTES, 'UTF-8'));
     }
 
     if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_FOOTER_TEMPLATE')) {
       ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_FOOTER_TEMPLATE', htmlspecialchars($footerTemplate, ENT_QUOTES, 'UTF-8'));
+    }
+
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_CSS_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_CSS_TEMPLATE', htmlspecialchars($cssTemplate, ENT_QUOTES, 'UTF-8'));
+    }
+
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_HEADER_CSS_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_HEADER_CSS_TEMPLATE', htmlspecialchars($headerCssTemplate, ENT_QUOTES, 'UTF-8'));
+    }
+
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_MAIN_CSS_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_MAIN_CSS_TEMPLATE', htmlspecialchars($mainCssTemplate, ENT_QUOTES, 'UTF-8'));
+    }
+
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_FOOTER_CSS_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_FOOTER_CSS_TEMPLATE', htmlspecialchars($footerCssTemplate, ENT_QUOTES, 'UTF-8'));
+    }
+
+    if (ThemeCollector::existsTemplateVariable($templateContent, 'COMPOSITE_PAGE_NAVIGATION_CSS_TEMPLATE')) {
+      ThemeCollector::addTemplateVariable($templatesAssembled, 'COMPOSITE_PAGE_NAVIGATION_CSS_TEMPLATE', htmlspecialchars($navigationCssTemplate, ENT_QUOTES, 'UTF-8'));
     }
 
     $blocks = $compositePage !== null ? $compositePage->getBlocks() : [];

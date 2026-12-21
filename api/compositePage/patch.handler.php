@@ -133,6 +133,26 @@ if (CompositePage::existsByID($CMSCore, (int) $pageID)) {
     $pageData['metadata']['footerTemplate'] = trim($_PATCH['compositePage_footer_template']);
   }
 
+  if (isset($_PATCH['compositePage_css_template'])) {
+    $pageData['metadata']['cssTemplate'] = trim($_PATCH['compositePage_css_template']);
+  }
+
+  if (isset($_PATCH['compositePage_header_css_template'])) {
+    $pageData['metadata']['headerCssTemplate'] = trim($_PATCH['compositePage_header_css_template']);
+  }
+
+  if (isset($_PATCH['compositePage_main_css_template'])) {
+    $pageData['metadata']['mainCssTemplate'] = trim($_PATCH['compositePage_main_css_template']);
+  }
+
+  if (isset($_PATCH['compositePage_footer_css_template'])) {
+    $pageData['metadata']['footerCssTemplate'] = trim($_PATCH['compositePage_footer_css_template']);
+  }
+  
+  if (isset($_PATCH['compositePage_navigation_css_template'])) {
+    $pageData['metadata']['navigationCssTemplate'] = trim($_PATCH['compositePage_navigation_css_template']);
+  }
+
   $pageData['metadata']['isHomePage'] = (bool) ($_PATCH['compositePage_is_home'] ?? false);
   $pageData['metadata']['urlPrefixEnabled'] = (bool) ($_PATCH['compositePage_url_prefix'] ?? false);
   
